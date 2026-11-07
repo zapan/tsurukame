@@ -609,10 +609,7 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
        services.reachability.isReachable(),
        ArtworkManager.contains(subjectID: subject.id) {
       model.add(section: "Artwork by @AmandaBear")
-      model.add(section: "")
       model.add(ArtworkModelItem(subjectID: subject.id))
-      model.add(section: "")
-      model.add(section: "")
     }
   }
 
