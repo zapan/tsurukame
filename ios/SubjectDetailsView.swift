@@ -838,7 +838,7 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
     var result = text
 
     // Pattern to match <mark title="..." class="...">text</mark>
-    let pattern = #"<mark\s+title="([^"]+)"[^>]*>([^<]+)</mark>"#
+    let pattern = #"<mark\s+[^>]*class="([^"]+)"[^>]*>([^<]+)</mark>"#
 
     guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
       return result
@@ -861,13 +861,13 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
       // Map title to tag name
       let tagName: String
       switch title.lowercased() {
-      case "reading":
+      case "reading-highlight":
         tagName = "reading"
-      case "kanji":
+      case "kanji-highlight":
         tagName = "kanji"
-      case "radical":
+      case "radical-highlight":
         tagName = "radical"
-      case "vocabulary":
+      case "vocabulary-highlight":
         tagName = "vocabulary"
       default:
         tagName = "b" // fallback to bold for unknown types
