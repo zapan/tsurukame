@@ -648,10 +648,6 @@
 			isa = PBXGroup;
 			children = (
 				6324AE3D2F9DC7FF0089066C /* RadicalCharacterImages.swift */,
-				F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */,
-				F5FBB34C3042E5AB0006D66C /* TranslationService.swift */,
-				F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */,
-				F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */,
 				96A335062EEF5F800017BC70 /* BottomSheetAction.swift */,
 				999BBB1111CCAA22BB333344 /* BurnedReviewFiltersViewController.swift */,
 				9721708B2DBAF3A6001DFFED /* SubjectsExcluded.storyboard */,
@@ -736,6 +732,10 @@
 				636502B225D7A39600801C2D /* SubjectsRemainingViewController.swift */,
 				F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */,
 				63DE410727818A9A002CFB80 /* SuccessAnimation.swift */,
+				F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */,
+				F5FBB34C3042E5AB0006D66C /* TranslationService.swift */,
+				F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */,
+				F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */,
 				633DE93C20C2CA0600AC25F4 /* Tables */,
 				63E9A8DB21199C2600418CE1 /* Tests */,
 				63E9A8E221199C8500418CE1 /* Tests.xctest */,
