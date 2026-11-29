@@ -173,6 +173,9 @@ protocol ReviewViewControllerDelegate: AnyObject {
   func showsSuccessRate() -> Bool
   func finishedAllReviewItems(_ reviewViewController: ReviewViewController)
 
+  // Only real review sessions show a Live Activity, not lessons.
+  @objc optional func showsLiveActivity() -> Bool
+
   @objc optional func tappedMenuButton(reviewViewController: ReviewViewController,
                                        menuButton: UIButton)
   @objc optional func tappedCloseButton(reviewViewController: ReviewViewController,
@@ -206,6 +209,7 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
   private var previousSubjectLabel: UILabel?
 
   private var isPracticeSession = false
+  private let liveActivitySessionID = UUID()
 
   private var isAnkiModeActiveForCurrentTask: Bool {
     guard Settings.ankiMode else { return false }
@@ -553,7 +557,7 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
     chips.translatesAutoresizingMaskIntoConstraints = false
     questionBackground.addSubview(chips)
     NSLayoutConstraint.activate([
-      chips.centerXAnchor.constraint(equalTo: questionBackground.centerXAnchor),
+      chips.centerXAnchor.constraint(equalTo: questionBackground.safeAreaLayoutGuide.centerXAnchor),
       chips.bottomAnchor.constraint(equalTo: questionBackground.bottomAnchor,
                                     constant: -kChipsBottomMargin),
     ])
@@ -799,7 +803,14 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
     }
   }
 
+  private func endLiveActivity() {
+    if #available(iOS 16.2, *) {
+      ReviewLiveActivityManager.shared.end(sessionID: liveActivitySessionID)
+    }
+  }
+
   @objc public func endReviewSession() {
+    endLiveActivity()
     if session.completedReviews.isEmpty {
       // There's nothing to show in the summary.
       navigationController?.popToRootViewController(animated: true)
@@ -812,6 +823,7 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
 
   private func randomTask() {
     if session.activeQueueLength == 0 {
+      endLiveActivity()
       delegate.finishedAllReviewItems(self)
       return
     }
@@ -833,6 +845,11 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
       // Update the progress bar.
       let totalLength = queueLength + session.reviewsCompleted
       updateHeader(completed: session.reviewsCompleted, total: totalLength)
+      if #available(iOS 16.2, *), !isPracticeSession, delegate.showsLiveActivity?() == true {
+        ReviewLiveActivityManager.shared.setProgress(sessionID: liveActivitySessionID,
+                                                     completed: session.reviewsCompleted,
+                                                     total: totalLength)
+      }
       updateChips()
       if totalLength == 0 {
         progressBar.setProgress(0.0, animated: true)
@@ -957,14 +974,14 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
 
       let setupContextFunc = {
         (ctx: AnimationContext) in
-        if !(self.questionLabel.attributedText?
-          .isEqual(to: japaneseText(self.session.activeSubject)) ?? false) ||
+        let fontSize = self.questionLabelFontSize()
+        let questionText = japaneseText(self.session.activeSubject, imageSize: fontSize * 0.85)
+        if !(self.questionLabel.attributedText?.isEqual(to: questionText) ?? false) ||
           self.questionLabel.font.fontName != self.currentFontName ||
-          self.questionLabel.font.pointSize != self.questionLabelFontSize() {
+          self.questionLabel.font.pointSize != fontSize {
           ctx.addFadingLabel(original: self.questionLabel!)
-          self.questionLabel
-            .font = UIFont(name: self.currentFontName, size: self.questionLabelFontSize())
-          self.questionLabel.attributedText = japaneseText(self.session.activeSubject)
+          self.questionLabel.font = UIFont(name: self.currentFontName, size: fontSize)
+          self.questionLabel.attributedText = questionText
         }
         // The old stats labels are hidden behind the header, so they're updated without the fade
         // (which would make them visible again).

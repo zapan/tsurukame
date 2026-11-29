@@ -240,6 +240,7 @@ protocol SettingProtocol {
   @Setting(5, #keyPath(lessonBatchSize)) static var lessonBatchSize: Int
   @Setting(true, #keyPath(showStatsSection)) static var showStatsSection: Bool
   @Setting(false, #keyPath(showArtwork)) static var showArtwork: Bool
+  @Setting(false, #keyPath(showRadicalMnemonic)) static var showRadicalMnemonic: Bool
 
   @EnumSetting(ReviewOrder.random, #keyPath(reviewOrder)) static var reviewOrder: ReviewOrder
   @Setting(5, #keyPath(reviewBatchSize)) static var reviewBatchSize: Int
@@ -265,6 +266,7 @@ protocol SettingProtocol {
            #keyPath(showMinutesForNextLevelUpReview)) static var showMinutesForNextLevelUpReview: Bool
   @Setting(false, #keyPath(showAllReadings)) static var showAllReadings: Bool
   @Setting(true, #keyPath(showReviewAccuracy)) static var showReviewAccuracy: Bool
+  @Setting(false, #keyPath(reviewLiveActivity)) static var reviewLiveActivity: Bool
   @Setting(false, #keyPath(autoSwitchKeyboard)) static var autoSwitchKeyboard: Bool
   @Setting(false, #keyPath(allowSkippingReviews)) static var allowSkippingReviews: Bool
   @Setting(true, #keyPath(minimizeReviewPenalty)) static var minimizeReviewPenalty: Bool
