@@ -133,13 +133,13 @@ public enum SRSStage: Int, CustomStringConvertible, Comparable, Strideable {
     // From https://docs.api.wanikani.com/20170710/#spaced-repetition-systems
     switch self {
     case .apprentice1:
-      return subject.isAccelerated ? 7200 : 14400
+      return subject.isAccelerated ? 7200 : 7200
     case .apprentice2:
-      return subject.isAccelerated ? 14400 : 28800
+      return subject.isAccelerated ? 14400 : 14400
     case .apprentice3:
-      return subject.isAccelerated ? 28800 : 82800
+      return subject.isAccelerated ? 21600 : 21600
     case .apprentice4:
-      return subject.isAccelerated ? 82800 : 169_200
+      return subject.isAccelerated ? 39600 : 39600
     case .guru1:
       return 601_200
     case .guru2:
