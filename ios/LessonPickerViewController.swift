@@ -110,12 +110,27 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
   private func loadGroups() {
     let assignments = services.localCachingClient.getNonExcludedAssignments()
-    let reviewItems = ReviewItem.readyForLessons(assignments: assignments,
+    var reviewItems = ReviewItem.readyForLessons(assignments: assignments,
                                                  localCachingClient: services.localCachingClient)
+    NSLog("FILTER PICK reviewItems \(reviewItems.count)")
+    let learnedKanjiSubjects = services.localCachingClient.getLearnedKanjiSubjects()
+    NSLog("FILTER PICK learnedKanjiSubjects \(learnedKanjiSubjects.count)")
+
+    do {
+      reviewItems = try findVocabMatches(vocabulary: reviewItems,
+                                         learnedKanjis: learnedKanjiSubjects)
+      NSLog("FILTER PICK Filtered \(reviewItems.count)")
+    } catch {
+      NSLog("FILTER PICK Could not find vocabulary matches: \(error)")
+    }
+
+    NSLog("FILTER PICK reviewItems \(reviewItems.count)")
+
     var byLevelAndType = [Int32: [TKMSubject.TypeEnum: [(TKMSubject, ReviewItem)]]]()
     for reviewItem in reviewItems {
       let assignment = reviewItem.assignment
-      guard let subject = services.localCachingClient.getSubject(id: assignment.subjectID) else {
+      guard let subject = reviewItem.subject != nil ? reviewItem.subject : services
+        .localCachingClient.getSubject(id: assignment.subjectID) else {
         continue
       }
       byLevelAndType[assignment.level, default: [:]][subject.subjectType, default: []]
@@ -132,6 +147,95 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
         }
       }
     }
+  }
+
+  // MARK: - Función principal
+
+  private func findVocabMatches(vocabulary: [ReviewItem],
+                                learnedKanjis: [TKMSubject]) throws
+    -> [ReviewItem] {
+    var kanjiSubjects: [Int64: TKMSubject] = [:]
+    var kanjiReadings: [Int64: Set<String>] = [:]
+    var flatMatches: [Int64: VocabMatch] = [:]
+
+    for subject in learnedKanjis {
+      kanjiSubjects[subject.id] = subject
+      let readings = Set(subject.readings
+        .filter(\TKMReading.isPrimary)
+        .map(\TKMReading.reading))
+      if !readings.isEmpty {
+        kanjiReadings[subject.id] = readings
+      }
+    }
+
+    for vocab in vocabulary {
+      let assignment = vocab.assignment
+      guard let vdata = services.localCachingClient.getSubject(id: assignment.subjectID) else {
+        continue
+      }
+
+      let compIds = vdata.componentSubjectIds
+      // Solo si todos los kanjis componentes están en nuestro conjunto de aprendidos
+      guard compIds.allSatisfy({ kanjiReadings[$0] != nil }) else {
+        continue
+      }
+
+      let readingSets = compIds.compactMap { kanjiReadings[$0] }
+      let possibleConcatenations = cartesianConcatenations(of: readingSets)
+      let vocabReadings = vdata.readings.map(\.reading)
+      let matchedReadings = vocabReadings.filter { possibleConcatenations.contains($0) }
+
+      if !matchedReadings.isEmpty {
+        let kanjiChars = compIds.compactMap { kanjiSubjects[$0]?.japanese }
+        let entry = VocabMatch(id: vdata.id,
+                               level: vdata.level,
+                               word: vdata.japanese,
+                               meaning: vdata.meanings.first?.meaning ?? "",
+                               matchedReadings: matchedReadings,
+                               kanji: kanjiChars,
+                               componentSubjectIds: compIds)
+        flatMatches[entry.id] = entry
+      }
+    }
+
+    var filteredVocabulary: [ReviewItem] = []
+    for vocab in vocabulary {
+      if flatMatches[vocab.assignment.subjectID] != nil {
+        filteredVocabulary.append(vocab)
+      }
+    }
+
+    return filteredVocabulary
+  }
+
+  struct VocabMatch: Codable {
+    let id: Int64
+    let level: Int32
+    let word: String
+    let meaning: String
+    let matchedReadings: [String]
+    let kanji: [String]
+    let componentSubjectIds: [Int64]
+  }
+
+  // MARK: - Producto cartesiano concatenado (equivalente a itertools.product + "".join)
+
+  private func cartesianConcatenations(of sets: [Set<String>]) -> Set<String> {
+    guard !sets.isEmpty else { return [] }
+
+    var combinations = [""]
+    for readingSet in sets {
+      var nextCombinations: [String] = []
+      nextCombinations.reserveCapacity(combinations.count * readingSet.count)
+      for prefix in combinations {
+        for reading in readingSet {
+          nextCombinations.append(prefix + reading)
+        }
+      }
+      combinations = nextCombinations
+    }
+
+    return Set(combinations)
   }
 
   private func updateSelection() {

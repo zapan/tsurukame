@@ -697,6 +697,18 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
     }
   }
 
+  func getLearnedKanjiAssignments() -> [TKMAssignment] {
+    db.inDatabase { db in
+      getLearnedKanjiAssignments(transaction: db)
+    }
+  }
+
+  func getLearnedKanjiSubjects() -> [TKMSubject] {
+    db.inDatabase { db in
+      getLearnedKanjiSubjects(transaction: db)
+    }
+  }
+
   func getAssignmentsAtUsersCurrentLevel() -> [TKMAssignment] {
     guard let userInfo = getUserInfo() else {
       return []
@@ -761,6 +773,34 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
       "ON p.id = a.subject_id " +
       "WHERE srs_stage >= \(category.firstSrsStage.rawValue) AND srs_stage <= \(category.lastSrsStage.rawValue)") {
       if let pb: TKMAssignment = cursor.proto(forColumnIndex: 0) {
+        ret.append(pb)
+      }
+    }
+    return ret
+  }
+
+  private func getLearnedKanjiAssignments(transaction db: FMDatabase) -> [TKMAssignment] {
+    var ret = [TKMAssignment]()
+    for cursor in db.query("SELECT a.pb " +
+      "FROM subject_progress AS p " +
+      "LEFT JOIN assignments AS a " +
+      "ON p.id = a.subject_id " +
+      "WHERE srs_stage >= 5 AND subject_type = \(TKMSubject.TypeEnum.kanji.rawValue)") {
+      if let pb: TKMAssignment = cursor.proto(forColumnIndex: 0) {
+        ret.append(pb)
+      }
+    }
+    return ret
+  }
+
+  private func getLearnedKanjiSubjects(transaction db: FMDatabase) -> [TKMSubject] {
+    var ret = [TKMSubject]()
+    for cursor in db.query("SELECT s.pb " +
+      "FROM subject_progress AS p " +
+      "LEFT JOIN subjects AS s " +
+      "ON p.id = s.id " +
+      "WHERE srs_stage >= 5 AND subject_type = \(TKMSubject.TypeEnum.kanji.rawValue)") {
+      if let pb: TKMSubject = cursor.proto(forColumnIndex: 0) {
         ret.append(pb)
       }
     }
