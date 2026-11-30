@@ -112,14 +112,11 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     let assignments = services.localCachingClient.getNonExcludedAssignments()
     var reviewItems = ReviewItem.readyForLessons(assignments: assignments,
                                                  localCachingClient: services.localCachingClient)
-    NSLog("FILTER PICK reviewItems \(reviewItems.count)")
     let learnedKanjiSubjects = services.localCachingClient.getLearnedKanjiSubjects()
-    NSLog("FILTER PICK learnedKanjiSubjects \(learnedKanjiSubjects.count)")
 
     do {
-      reviewItems = try findVocabMatches(vocabulary: reviewItems,
+      reviewItems = try filterVocabularyWithKnownReadings(reviewItems: reviewItems,
                                          learnedKanjis: learnedKanjiSubjects)
-      NSLog("FILTER PICK Filtered \(reviewItems.count)")
     } catch {
       NSLog("FILTER PICK Could not find vocabulary matches: \(error)")
     }
@@ -151,12 +148,14 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
   // MARK: - Función principal
 
-  private func findVocabMatches(vocabulary: [ReviewItem],
+  private func filterVocabularyWithKnownReadings(reviewItems: [ReviewItem],
                                 learnedKanjis: [TKMSubject]) throws
     -> [ReviewItem] {
+    var vocabulary: [ReviewItem] = []
+    var radicalsAndKanjis: [ReviewItem] = []
     var kanjiSubjects: [Int64: TKMSubject] = [:]
     var kanjiReadings: [Int64: Set<String>] = [:]
-    var flatMatches: [Int64: VocabMatch] = [:]
+    var flatMatches: [Int64: Int64] = [:]
 
     for subject in learnedKanjis {
       kanjiSubjects[subject.id] = subject
@@ -167,6 +166,19 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
         kanjiReadings[subject.id] = readings
       }
     }
+
+    for reviewItem in reviewItems {
+      if reviewItem.assignment.subjectType == .vocabulary {
+        vocabulary.append(reviewItem)
+      } else {
+        radicalsAndKanjis.append(reviewItem)
+      }
+    }
+
+    NSLog("FILTER PICK learnedKanjis \(learnedKanjis.count)")
+    NSLog("FILTER PICK reviewItems \(reviewItems.count)")
+    NSLog("FILTER PICK vocabulary \(vocabulary.count)")
+    NSLog("FILTER PICK radicalsAndKanjis \(radicalsAndKanjis.count)")
 
     for vocab in vocabulary {
       let assignment = vocab.assignment
@@ -187,14 +199,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
       if !matchedReadings.isEmpty {
         let kanjiChars = compIds.compactMap { kanjiSubjects[$0]?.japanese }
-        let entry = VocabMatch(id: vdata.id,
-                               level: vdata.level,
-                               word: vdata.japanese,
-                               meaning: vdata.meanings.first?.meaning ?? "",
-                               matchedReadings: matchedReadings,
-                               kanji: kanjiChars,
-                               componentSubjectIds: compIds)
-        flatMatches[entry.id] = entry
+        flatMatches[vdata.id] = vdata.id
       }
     }
 
@@ -205,17 +210,8 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
       }
     }
 
-    return filteredVocabulary
-  }
-
-  struct VocabMatch: Codable {
-    let id: Int64
-    let level: Int32
-    let word: String
-    let meaning: String
-    let matchedReadings: [String]
-    let kanji: [String]
-    let componentSubjectIds: [Int64]
+    NSLog("FILTER PICK filteredVocabulary \(filteredVocabulary.count)")
+    return radicalsAndKanjis + filteredVocabulary
   }
 
   // MARK: - Producto cartesiano concatenado (equivalente a itertools.product + "".join)
