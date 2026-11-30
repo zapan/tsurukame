@@ -116,7 +116,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
     do {
       reviewItems = try filterVocabularyWithKnownReadings(reviewItems: reviewItems,
-                                         learnedKanjis: learnedKanjiSubjects)
+                                                          learnedKanjis: learnedKanjiSubjects)
     } catch {
       NSLog("FILTER PICK Could not find vocabulary matches: \(error)")
     }
@@ -146,10 +146,10 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     }
   }
 
-  // MARK: - Función principal
+  // MARK: - filterVocabularyWithKnownReadings
 
   private func filterVocabularyWithKnownReadings(reviewItems: [ReviewItem],
-                                learnedKanjis: [TKMSubject]) throws
+                                                 learnedKanjis: [TKMSubject]) throws
     -> [ReviewItem] {
     var vocabulary: [ReviewItem] = []
     var radicalsAndKanjis: [ReviewItem] = []
@@ -192,14 +192,18 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
         continue
       }
 
+      let subjectId = vdata.id
+      NSLog("FILTER PICK vocab \(subjectId) \(vdata.slug)")
+
       let readingSets = compIds.compactMap { kanjiReadings[$0] }
       let possibleConcatenations = cartesianConcatenations(of: readingSets)
-      let vocabReadings = vdata.readings.map(\.reading)
-      let matchedReadings = vocabReadings.filter { possibleConcatenations.contains($0) }
+      let vocabReadings = vdata.readings
+        .filter(\TKMReading.isPrimary)
+        .map(\.reading)
 
+      let matchedReadings = vocabReadings.filter { possibleConcatenations.contains($0) }
       if !matchedReadings.isEmpty {
-        let kanjiChars = compIds.compactMap { kanjiSubjects[$0]?.japanese }
-        flatMatches[vdata.id] = vdata.id
+        flatMatches[subjectId] = subjectId
       }
     }
 
@@ -214,7 +218,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     return radicalsAndKanjis + filteredVocabulary
   }
 
-  // MARK: - Producto cartesiano concatenado (equivalente a itertools.product + "".join)
+  // MARK: - Producto cartesiano concatenado
 
   private func cartesianConcatenations(of sets: [Set<String>]) -> Set<String> {
     guard !sets.isEmpty else { return [] }
