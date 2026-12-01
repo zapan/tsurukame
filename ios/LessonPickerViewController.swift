@@ -34,6 +34,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
   private var groups = [Group]()
   private var selectedItems: [Int64: ReviewItem] = [:]
+  private var filterToggleButton: UIButton?
 
   private var collectionView: UICollectionView!
   private let bottomBar = LessonPickerBottomBar()
@@ -49,15 +50,29 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     navigationItem.title = "Lesson picker"
     navigationItem.largeTitleDisplayMode = .always
 
-    // Add filter toggle button
-    let filterButton = UIBarButtonItem(image: UIImage(systemName: Settings
-                                         .filterVocabularyWithKnownReadings ?
-                                         "line.3.horizontal.decrease.circle.fill" :
-                                         "line.3.horizontal.decrease.circle"),
-    style: .plain,
-    target: self,
-    action: #selector(toggleFilter))
-    navigationItem.rightBarButtonItem = filterButton
+    // Add filter toggle button with info button
+    let filterButton = UIButton(type: .system)
+    filterButton.setImage(UIImage(systemName: Settings.filterVocabularyWithKnownReadings ?
+        "line.3.horizontal.decrease.circle.fill" :
+        "line.3.horizontal.decrease.circle"), for: .normal)
+//    filterButton.setTitle("Filter", for: .normal)
+    filterButton.addTarget(self, action: #selector(toggleFilter), for: .touchUpInside)
+    filterButton.accessibilityLabel = "Filter vocabulary"
+
+    let infoButton = UIButton(type: .system)
+    infoButton.setImage(UIImage(systemName: "info.circle"), for: .normal)
+    infoButton.addTarget(self, action: #selector(showFilterInfo), for: .touchUpInside)
+    infoButton.accessibilityLabel = "Filter information"
+
+    let stackView = UIStackView(arrangedSubviews: [filterButton, infoButton])
+    stackView.axis = .horizontal
+    stackView.spacing = 12
+    stackView.alignment = .center
+
+    navigationItem.rightBarButtonItem = UIBarButtonItem(customView: stackView)
+
+    // Store reference for later updates
+    filterToggleButton = filterButton
 
     view.backgroundColor = TKMStyle.Color.background
     loadGroups()
@@ -97,6 +112,19 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     navigationController?.isNavigationBarHidden = false
   }
 
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+
+    // Show tooltip on first visit
+    if !Settings.seenVocabularyFilterTooltip {
+      Settings.seenVocabularyFilterTooltip = true
+      // Delay slightly so the view is fully loaded
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+        self?.showFilterInfo()
+      }
+    }
+  }
+
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     // Keep the last row clear of the bottom bar.
@@ -123,9 +151,10 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     Settings.filterVocabularyWithKnownReadings.toggle()
 
     // Update button icon
-    navigationItem.rightBarButtonItem?
-      .image = UIImage(systemName: Settings.filterVocabularyWithKnownReadings ?
-        "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+    filterToggleButton?.setImage(UIImage(systemName: Settings.filterVocabularyWithKnownReadings ?
+                                   "line.3.horizontal.decrease.circle.fill" :
+                                   "line.3.horizontal.decrease.circle"),
+    for: .normal)
 
     // Reload data
     groups.removeAll()
@@ -133,6 +162,22 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     loadGroups()
     collectionView.reloadData()
     updateSelection()
+  }
+
+  @objc private func showFilterInfo() {
+    let alert = UIAlertController(title: "Vocabulary Filter",
+                                  message: """
+                                  When enabled, only vocabulary with learned kanji readings appears in your lessons.
+
+                                  This helps you focus on words you can actually read based on your current kanji knowledge (SRS Stage 5+).
+
+                                  Vocabulary with only kana is always shown.
+                                  """,
+                                  preferredStyle: .alert)
+
+    alert.addAction(UIAlertAction(title: "Got it", style: .default))
+
+    present(alert, animated: true)
   }
 
   // MARK: - Data
