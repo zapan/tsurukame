@@ -114,20 +114,16 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
                                                  localCachingClient: services.localCachingClient)
     let learnedKanjiSubjects = services.localCachingClient.getLearnedKanjiSubjects()
 
-    do {
-      reviewItems = try filterVocabularyWithKnownReadings(reviewItems: reviewItems,
-                                                          learnedKanjis: learnedKanjiSubjects)
-    } catch {
-      NSLog("FILTER PICK Could not find vocabulary matches: \(error)")
-    }
+    reviewItems = filterVocabularyWithKnownReadings(reviewItems: reviewItems,
+                                                    learnedKanjis: learnedKanjiSubjects)
 
     NSLog("FILTER PICK reviewItems \(reviewItems.count)")
 
     var byLevelAndType = [Int32: [TKMSubject.TypeEnum: [(TKMSubject, ReviewItem)]]]()
     for reviewItem in reviewItems {
       let assignment = reviewItem.assignment
-      guard let subject = reviewItem.subject != nil ? reviewItem.subject : services
-        .localCachingClient.getSubject(id: assignment.subjectID) else {
+      guard let subject = reviewItem.subject ?? services.localCachingClient
+        .getSubject(id: assignment.subjectID) else {
         continue
       }
       byLevelAndType[assignment.level, default: [:]][subject.subjectType, default: []]
@@ -148,17 +144,16 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
 
   // MARK: - filterVocabularyWithKnownReadings
 
+  /// Keeps radicals, kanji and kana-only vocabulary untouched. Vocabulary with kanji is kept only
+  /// when all its component kanji are learned and one of its primary readings is the concatenation
+  /// of the primary readings of those kanji.
   private func filterVocabularyWithKnownReadings(reviewItems: [ReviewItem],
-                                                 learnedKanjis: [TKMSubject]) throws
-    -> [ReviewItem] {
+                                                 learnedKanjis: [TKMSubject]) -> [ReviewItem] {
     var vocabulary: [ReviewItem] = []
     var radicalsAndKanjis: [ReviewItem] = []
-    var kanjiSubjects: [Int64: TKMSubject] = [:]
     var kanjiReadings: [Int64: Set<String>] = [:]
-    var flatMatches: [Int64: Int64] = [:]
 
     for subject in learnedKanjis {
-      kanjiSubjects[subject.id] = subject
       let readings = Set(subject.readings
         .filter(\TKMReading.isPrimary)
         .map(\TKMReading.reading))
@@ -180,37 +175,44 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     NSLog("FILTER PICK vocabulary \(vocabulary.count)")
     NSLog("FILTER PICK radicalsAndKanjis \(radicalsAndKanjis.count)")
 
+    var filteredVocabulary: [ReviewItem] = []
     for vocab in vocabulary {
       let assignment = vocab.assignment
-      guard let vdata = services.localCachingClient.getSubject(id: assignment.subjectID) else {
+      guard let vocabularySubject = vocab.subject ?? services.localCachingClient
+        .getSubject(id: assignment.subjectID) else {
         continue
       }
 
-      let compIds = vdata.componentSubjectIds
-      // Solo si todos los kanjis componentes están en nuestro conjunto de aprendidos
+      let compIds = vocabularySubject.componentSubjectIds
+
+      // Kana-only vocabulary has no component kanji, so there is nothing to filter: keep it.
+      if compIds.isEmpty {
+        filteredVocabulary.append(vocab)
+        continue
+      }
+
+      // Only if every component kanji is in our set of learned kanji
       guard compIds.allSatisfy({ kanjiReadings[$0] != nil }) else {
         continue
       }
 
-      let subjectId = vdata.id
-      NSLog("FILTER PICK vocab \(subjectId) \(vdata.slug)")
-
+//      NSLog("FILTER PICK vocab \(vocabularySubject.id) \(vocabularySubject.slug)")
       let readingSets = compIds.compactMap { kanjiReadings[$0] }
       let possibleConcatenations = cartesianConcatenations(of: readingSets)
-      let vocabReadings = vdata.readings
+
+      let vocabularyReadings = vocabularySubject.readings
         .filter(\TKMReading.isPrimary)
-        .map(\.reading)
+        .map(\TKMReading.reading)
 
-      let matchedReadings = vocabReadings.filter { possibleConcatenations.contains($0) }
-      if !matchedReadings.isEmpty {
-        flatMatches[subjectId] = subjectId
-      }
-    }
-
-    var filteredVocabulary: [ReviewItem] = []
-    for vocab in vocabulary {
-      if flatMatches[vocab.assignment.subjectID] != nil {
+      if vocabularyReadings.contains(where: { possibleConcatenations.contains($0) }) {
         filteredVocabulary.append(vocab)
+//        if readingSets.count > 2 {
+//          NSLog("FILTER PICK possibleConcatenations ACCEPTED SubjectId: \(vocabularySubject.id), Slug: \(vocabularySubject.slug), readingSets: \(readingSets), vocabularyReadings: \(vocabularyReadings), possibleConcatenations: \(possibleConcatenations)")
+//        }
+      } else {
+//        if readingSets.count > 2 {
+//          NSLog("FILTER PICK possibleConcatenations REJECTED SubjectId: \(vocabularySubject.id), Slug: \(vocabularySubject.slug), readingSets: \(readingSets), vocabularyReadings: \(vocabularyReadings), possibleConcatenations: \(possibleConcatenations)")
+//        }
       }
     }
 
@@ -218,7 +220,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     return radicalsAndKanjis + filteredVocabulary
   }
 
-  // MARK: - Producto cartesiano concatenado
+  // MARK: - Concatenated Cartesian product
 
   private func cartesianConcatenations(of sets: [Set<String>]) -> Set<String> {
     guard !sets.isEmpty else { return [] }
