@@ -48,6 +48,17 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     super.viewDidLoad()
     navigationItem.title = "Lesson picker"
     navigationItem.largeTitleDisplayMode = .always
+
+    // Add filter toggle button
+    let filterButton = UIBarButtonItem(image: UIImage(systemName: Settings
+                                         .filterVocabularyWithKnownReadings ?
+                                         "line.3.horizontal.decrease.circle.fill" :
+                                         "line.3.horizontal.decrease.circle"),
+    style: .plain,
+    target: self,
+    action: #selector(toggleFilter))
+    navigationItem.rightBarButtonItem = filterButton
+
     view.backgroundColor = TKMStyle.Color.background
     loadGroups()
 
@@ -106,6 +117,24 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     }
   }
 
+  // MARK: - Filter Toggle
+
+  @objc private func toggleFilter() {
+    Settings.filterVocabularyWithKnownReadings.toggle()
+
+    // Update button icon
+    navigationItem.rightBarButtonItem?
+      .image = UIImage(systemName: Settings.filterVocabularyWithKnownReadings ?
+        "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+
+    // Reload data
+    groups.removeAll()
+    selectedItems.removeAll()
+    loadGroups()
+    collectionView.reloadData()
+    updateSelection()
+  }
+
   // MARK: - Data
 
   private func loadGroups() {
@@ -114,8 +143,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
                                                  localCachingClient: services.localCachingClient)
     let learnedKanjiSubjects = services.localCachingClient.getLearnedKanjiSubjects()
 
-    let filterVocabularyWithKnownReadingsSwitch = true
-    if filterVocabularyWithKnownReadingsSwitch {
+    if Settings.filterVocabularyWithKnownReadings {
       reviewItems = filterVocabularyWithKnownReadings(reviewItems: reviewItems,
                                                       learnedKanjis: learnedKanjiSubjects)
       NSLog("FILTER PICK reviewItems \(reviewItems.count)")
