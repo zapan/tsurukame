@@ -114,10 +114,12 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
                                                  localCachingClient: services.localCachingClient)
     let learnedKanjiSubjects = services.localCachingClient.getLearnedKanjiSubjects()
 
-    reviewItems = filterVocabularyWithKnownReadings(reviewItems: reviewItems,
-                                                    learnedKanjis: learnedKanjiSubjects)
-
-    NSLog("FILTER PICK reviewItems \(reviewItems.count)")
+    let filterVocabularyWithKnownReadingsSwitch = true
+    if filterVocabularyWithKnownReadingsSwitch {
+      reviewItems = filterVocabularyWithKnownReadings(reviewItems: reviewItems,
+                                                      learnedKanjis: learnedKanjiSubjects)
+      NSLog("FILTER PICK reviewItems \(reviewItems.count)")
+    }
 
     var byLevelAndType = [Int32: [TKMSubject.TypeEnum: [(TKMSubject, ReviewItem)]]]()
     for reviewItem in reviewItems {
@@ -200,10 +202,10 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
       if vocabularyReadings.contains(where: { readingMatches(Substring($0), segments: segments) }) {
         filteredVocabulary.append(vocab)
       } else {
-        NSLog("FILTER PICK REJECTED SubjectId: \(vocabularySubject.id), " +
-          "Slug: \(vocabularySubject.slug), " +
-          "expectedReading: \(segments.map(\.text).joined()), " +
-          "vocabularyReadings: \(vocabularyReadings)")
+//        NSLog("FILTER PICK REJECTED SubjectId: \(vocabularySubject.id), " +
+//          "Slug: \(vocabularySubject.slug), " +
+//          "expectedReading: \(segments.map(\.text).joined()), " +
+//          "vocabularyReadings: \(vocabularyReadings)")
       }
     }
 
