@@ -145,7 +145,7 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
                                   message: """
                                   When enabled, only vocabulary with learned kanji readings appears in your lessons.
 
-                                  This helps you focus on words you can actually read based on your current kanji knowledge (SRS Stage 5+).
+                                  This helps you focus on words you can actually read based on your current kanji knowledge (SRS Guru+).
 
                                   Vocabulary with only kana is always shown.
                                   """,
