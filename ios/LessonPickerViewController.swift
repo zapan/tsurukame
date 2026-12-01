@@ -145,20 +145,18 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
   // MARK: - filterVocabularyWithKnownReadings
 
   /// Keeps radicals, kanji and kana-only vocabulary untouched. Vocabulary with kanji is kept only
-  /// when all its component kanji are learned and one of its primary readings is the concatenation
-  /// of the primary readings of those kanji.
+  /// when all its kanji are learned and one of its primary readings can be built by reading each
+  /// kanji with its learned (primary) reading, allowing okurigana, rendaku and gemination.
   private func filterVocabularyWithKnownReadings(reviewItems: [ReviewItem],
                                                  learnedKanjis: [TKMSubject]) -> [ReviewItem] {
     var vocabulary: [ReviewItem] = []
     var radicalsAndKanjis: [ReviewItem] = []
-    var kanjiReadings: [Int64: Set<String>] = [:]
+    // Primary reading of each learned kanji, keyed by the kanji character.
+    var kanjiReadings: [String: String] = [:]
 
     for subject in learnedKanjis {
-      let readings = Set(subject.readings
-        .filter(\TKMReading.isPrimary)
-        .map(\TKMReading.reading))
-      if !readings.isEmpty {
-        kanjiReadings[subject.id] = readings
+      if let reading = subject.readings.first(where: { $0.isPrimary })?.reading {
+        kanjiReadings[subject.slug] = reading
       }
     }
 
@@ -183,36 +181,29 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
         continue
       }
 
-      let compIds = vocabularySubject.componentSubjectIds
-
       // Kana-only vocabulary has no component kanji, so there is nothing to filter: keep it.
-      if compIds.isEmpty {
+      if vocabularySubject.componentSubjectIds.isEmpty {
         filteredVocabulary.append(vocab)
         continue
       }
 
-      // Only if every component kanji is in our set of learned kanji
-      guard compIds.allSatisfy({ kanjiReadings[$0] != nil }) else {
+      // Nil when the word has a kanji that is not learned, or a character that cannot be read.
+      guard let segments = readingSegments(of: vocabularySubject.slug,
+                                           kanjiReadings: kanjiReadings) else {
         continue
       }
-
-//      NSLog("FILTER PICK vocab \(vocabularySubject.id) \(vocabularySubject.slug)")
-      let readingSets = compIds.compactMap { kanjiReadings[$0] }
-      let possibleConcatenations = cartesianConcatenations(of: readingSets)
 
       let vocabularyReadings = vocabularySubject.readings
         .filter(\TKMReading.isPrimary)
         .map(\TKMReading.reading)
 
-      if vocabularyReadings.contains(where: { possibleConcatenations.contains($0) }) {
+      if vocabularyReadings.contains(where: { readingMatches(Substring($0), segments: segments) }) {
         filteredVocabulary.append(vocab)
-//        if readingSets.count > 2 {
-//          NSLog("FILTER PICK possibleConcatenations ACCEPTED SubjectId: \(vocabularySubject.id), Slug: \(vocabularySubject.slug), readingSets: \(readingSets), vocabularyReadings: \(vocabularyReadings), possibleConcatenations: \(possibleConcatenations)")
-//        }
       } else {
-//        if readingSets.count > 2 {
-//          NSLog("FILTER PICK possibleConcatenations REJECTED SubjectId: \(vocabularySubject.id), Slug: \(vocabularySubject.slug), readingSets: \(readingSets), vocabularyReadings: \(vocabularyReadings), possibleConcatenations: \(possibleConcatenations)")
-//        }
+        NSLog("FILTER PICK REJECTED SubjectId: \(vocabularySubject.id), " +
+          "Slug: \(vocabularySubject.slug), " +
+          "expectedReading: \(segments.map(\.text).joined()), " +
+          "vocabularyReadings: \(vocabularyReadings)")
       }
     }
 
@@ -220,24 +211,119 @@ class LessonPickerViewController: UIViewController, UICollectionViewDataSource,
     return radicalsAndKanjis + filteredVocabulary
   }
 
-  // MARK: - Concatenated Cartesian product
+  // MARK: - Reading matching
 
-  private func cartesianConcatenations(of sets: [Set<String>]) -> Set<String> {
-    guard !sets.isEmpty else { return [] }
+  /// A piece of the expected reading of a word.
+  private struct ReadingSegment {
+    /// Hiragana reading of this piece.
+    let text: String
+    /// Only kanji readings can change their sound (rendaku, gemination).
+    let isKanji: Bool
+  }
 
-    var combinations = [""]
-    for readingSet in sets {
-      var nextCombinations: [String] = []
-      nextCombinations.reserveCapacity(combinations.count * readingSet.count)
-      for prefix in combinations {
-        for reading in readingSet {
-          nextCombinations.append(prefix + reading)
-        }
+  /// First kana of a kanji reading (when it is not the start of the word) -> its voiced forms.
+  private static let voicedForms: [Character: [Character]] = [
+    "か": ["が"], "き": ["ぎ"], "く": ["ぐ"], "け": ["げ"], "こ": ["ご"],
+    "さ": ["ざ"], "し": ["じ"], "す": ["ず"], "せ": ["ぜ"], "そ": ["ぞ"],
+    "た": ["だ"], "ち": ["ぢ"], "つ": ["づ"], "て": ["で"], "と": ["ど"],
+    "は": ["ば", "ぱ"], "ひ": ["び", "ぴ"], "ふ": ["ぶ", "ぷ"], "へ": ["べ", "ぺ"], "ほ": ["ぼ", "ぽ"],
+    "ば": ["ぱ"], "び": ["ぴ"], "ぶ": ["ぷ"], "べ": ["ぺ"], "ぼ": ["ぽ"],
+  ]
+
+  /// Sounds that can follow a geminated (small っ) kanji reading.
+  private static let geminationFollowers =
+    Set("かきくけこさしすせそたちつてとはひふへほばびぶべぼぱぴぷぺぽ")
+
+  /// Builds the expected reading of `word` piece by piece: kanji use their learned reading,
+  /// hiragana (okurigana) are kept as they are and katakana are converted to hiragana.
+  /// Returns nil when the word has a kanji that is not learned or a character that cannot be read.
+  private func readingSegments(of word: String,
+                               kanjiReadings: [String: String]) -> [ReadingSegment]? {
+    var segments: [ReadingSegment] = []
+    var lastKanjiReading: String?
+
+    for character in word {
+      if character == "々" {
+        // Iteration mark: repeats the reading of the previous kanji.
+        guard let reading = lastKanjiReading else { return nil }
+        segments.append(ReadingSegment(text: reading, isKanji: true))
+      } else if let reading = kanjiReadings[String(character)] {
+        segments.append(ReadingSegment(text: reading, isKanji: true))
+        lastKanjiReading = reading
+      } else if let kana = hiragana(from: character) {
+        segments.append(ReadingSegment(text: kana, isKanji: false))
+      } else if character == "〜" || character == "～" {
+        // Wave dash used to mark prefixes and suffixes: it has no reading.
+        continue
+      } else {
+        return nil
       }
-      combinations = nextCombinations
     }
 
-    return Set(combinations)
+    return segments
+  }
+
+  private func hiragana(from character: Character) -> String? {
+    guard character.unicodeScalars.count == 1, let scalar = character.unicodeScalars.first else {
+      return nil
+    }
+
+    switch scalar.value {
+    case 0x3041 ... 0x3096: // Hiragana
+      return String(character)
+    case 0x30FC: // Prolonged sound mark, readings keep it as is
+      return "ー"
+    case 0x30F5, 0x30F6: // Small ka / ke (e.g. 一ヶ月), read as "か"
+      return "か"
+    case 0x30A1 ... 0x30F4: // Katakana
+      return Unicode.Scalar(scalar.value - 0x60).map { String(Character($0)) }
+    default:
+      return nil
+    }
+  }
+
+  /// Whether `reading` can be produced by reading `segments` in order, allowing:
+  /// - Rendaku: the first kana of a kanji reading can be voiced when it is not at the start of the
+  ///   word (て + かみ -> てがみ).
+  /// - Gemination: a kanji reading ending in く, き, つ, ち (or じゅう) can become っ before a
+  ///   k, s, t, h, b or p sound (がく + こう -> がっこう, しゅつ + はつ -> しゅっぱつ).
+  private func readingMatches(_ reading: Substring, segments: [ReadingSegment],
+                              index: Int = 0) -> Bool {
+    guard index < segments.count else {
+      return reading.isEmpty
+    }
+
+    let segment = segments[index]
+    var forms = [segment.text]
+
+    if segment.isKanji, index > 0, let first = segment.text.first,
+       let voiced = Self.voicedForms[first] {
+      forms += voiced.map { String($0) + segment.text.dropFirst() }
+    }
+
+    if segment.isKanji, index + 1 < segments.count,
+       let nextOnset = segments[index + 1].text.first,
+       Self.geminationFollowers.contains(nextOnset) {
+      forms += forms.compactMap { geminatedForm(of: $0) }
+    }
+
+    for form in forms where reading.hasPrefix(form) {
+      if readingMatches(reading.dropFirst(form.count), segments: segments, index: index + 1) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  private func geminatedForm(of form: String) -> String? {
+    if form.hasSuffix("じゅう") {
+      return String(form.dropLast()) + "っ"
+    }
+    guard let last = form.last, "くきつち".contains(last) else {
+      return nil
+    }
+    return String(form.dropLast()) + "っ"
   }
 
   private func updateSelection() {
