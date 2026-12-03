@@ -219,9 +219,10 @@ protocol SettingProtocol {
 
 @objcMembers class Settings: NSObject {
   // MARK: - Translation Settings
+
   @Setting(false, #keyPath(translationsEnabled)) static var translationsEnabled: Bool
   @EnumSetting(TranslationLanguage.spanish,
-  "translationLanguage") static var translationLanguage: TranslationLanguage
+               "translationLanguage") static var translationLanguage: TranslationLanguage
   @Setting("", #keyPath(deeplApiKey)) static var deeplApiKey: String
   @Setting(true, #keyPath(translationAutoDownload)) static var translationAutoDownload: Bool
   @Setting(false, #keyPath(translationCellular)) static var translationCellular: Bool
