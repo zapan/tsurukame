@@ -218,6 +218,14 @@ protocol SettingProtocol {
 }
 
 @objcMembers class Settings: NSObject {
+  // MARK: - Translation Settings
+  @Setting(false, #keyPath(translationsEnabled)) static var translationsEnabled: Bool
+  @EnumSetting(TranslationLanguage.spanish,
+  "translationLanguage") static var translationLanguage: TranslationLanguage
+  @Setting("", #keyPath(deeplApiKey)) static var deeplApiKey: String
+  @Setting(true, #keyPath(translationAutoDownload)) static var translationAutoDownload: Bool
+  @Setting(false, #keyPath(translationCellular)) static var translationCellular: Bool
+
   @Setting("", #keyPath(userCookie)) static var userCookie: String
   @Setting("", #keyPath(userEmailAddress)) static var userEmailAddress: String
   @Setting("", #keyPath(userApiToken)) static var userApiToken: String
@@ -301,18 +309,6 @@ protocol SettingProtocol {
   @Setting(true,
            #keyPath(subjectCatalogueViewShowAnswers)) static var subjectCatalogueViewShowAnswers: Bool
   @Setting(true, #keyPath(allowExcludeItems)) static var allowExcludeItems: Bool
-
-  @Setting(false,
-           #keyPath(dismissedRedesignFeedbackCard)) static var dismissedRedesignFeedbackCard: Bool
-
-  // MARK: - Translation Settings
-
-  @Setting(false, #keyPath(translationsEnabled)) static var translationsEnabled: Bool
-  @EnumSetting(TranslationLanguage.spanish,
-               "translationLanguage") static var translationLanguage: TranslationLanguage
-  @Setting("", #keyPath(deeplApiKey)) static var deeplApiKey: String
-  @Setting(true, #keyPath(translationAutoDownload)) static var translationAutoDownload: Bool
-  @Setting(false, #keyPath(translationCellular)) static var translationCellular: Bool
 
   // Converts settings stored by older versions of the app to their new form.
   static func migrate() {
