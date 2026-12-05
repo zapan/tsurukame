@@ -160,7 +160,6 @@ class TranslationService {
     var allBatches: [(subjectID: UInt32, fieldType: String, text: String)] = []
 
     for subject in subjects {
-      let subjectType = subject.hasRadical ? "Radical" : subject.hasKanji ? "Kanji" : "Vocabulary"
       let subjectIDUInt32 = UInt32(truncatingIfNeeded: subject.id)
 
       // Collect Radical fields
