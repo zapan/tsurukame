@@ -261,13 +261,6 @@
 			remoteGlobalIDString = C90846B7237F1C790068A272;
 			remoteInfo = "Tsurukame Complication Extension";
 		};
-		C90846C6237F1C790068A272 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 630FD60B1FC45BDF00D21C1F /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = C90846AB237F1C770068A272;
-			remoteInfo = "Tsurukame Complication";
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -277,7 +270,6 @@
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				C90846C8237F1C790068A272 /* Tsurukame Complication.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -979,15 +971,11 @@
 				630FD6101FC45BDF00D21C1F /* Frameworks */,
 				630FD6111FC45BDF00D21C1F /* Resources */,
 				C90846C9237F1C790068A272 /* Embed Watch Content */,
-				5FF88F6A756748CA952B1754 /* Embed Review Live Activity */,
 				5910F87849FA2C6E94C8804A /* [CP] Copy Pods Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				63EF56FD26060BE50038551A /* PBXTargetDependency */,
-				C90846C7237F1C790068A272 /* PBXTargetDependency */,
-				ED13E0D8575345BFAE32F0AB /* ReviewLiveActivity dependency */,
 			);
 			name = Tsurukame;
 			packageProductDependencies = (
@@ -1705,9 +1693,6 @@
 			target = 630FD6121FC45BDF00D21C1F /* Tsurukame */;
 			targetProxy = 63E9A8E721199C8500418CE1 /* PBXContainerItemProxy */;
 		};
-		63EF56FD26060BE50038551A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-		};
 		63EF57A826061C540038551A /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 		};
@@ -1715,12 +1700,6 @@
 			isa = PBXTargetDependency;
 			target = C90846B7237F1C790068A272 /* Tsurukame Complication Extension */;
 			targetProxy = C90846BA237F1C790068A272 /* PBXContainerItemProxy */;
-		};
-		C90846C7237F1C790068A272 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			platformFilter = ios;
-			target = C90846AB237F1C770068A272 /* Tsurukame Complication */;
-			targetProxy = C90846C6237F1C790068A272 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1750,7 +1729,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReviewLiveActivity/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
@@ -1773,7 +1752,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReviewLiveActivity/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
@@ -1928,7 +1907,7 @@
 				CURRENT_PROJECT_VERSION = 1165;
 				DEFINES_MODULE = YES;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -1966,7 +1945,7 @@
 				CURRENT_PROJECT_VERSION = 1165;
 				DEFINES_MODULE = YES;
 				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_MODULE_VERIFIER = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Info.plist;
@@ -1996,7 +1975,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				INFOPLIST_FILE = AppStoreScreenshots/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2022,7 +2001,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				INFOPLIST_FILE = AppStoreScreenshots/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2048,7 +2027,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -2081,7 +2060,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -2111,7 +2090,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = FontScreenshotterUITests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2137,7 +2116,7 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = FontScreenshotterUITests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2164,7 +2143,7 @@
 				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2194,7 +2173,7 @@
 				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
 				CODE_SIGN_STYLE = Automatic;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				INFOPLIST_FILE = Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -2222,7 +2201,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1165;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				IBSC_MODULE = Tsurukame_Complication_Extension;
 				INFOPLIST_FILE = Complication/Info.plist;
 				MARKETING_VERSION = 1.18;
@@ -2250,7 +2229,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1165;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				IBSC_MODULE = Tsurukame_Complication_Extension;
 				INFOPLIST_FILE = Complication/Info.plist;
 				MARKETING_VERSION = 1.18;
@@ -2277,7 +2256,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1165;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				INFOPLIST_FILE = ComplicationExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -2309,7 +2288,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1165;
-				DEVELOPMENT_TEAM = DF72M3772F;
+				DEVELOPMENT_TEAM = U5F5C8D5WD;
 				INFOPLIST_FILE = ComplicationExtension/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
