@@ -78,6 +78,14 @@ class ReviewSettingsViewController: SettingsTableViewController, TKMViewControll
                              accessoryType: .disclosureIndicator) { [unowned self] in self
         .didTapReviewOrder()
       })
+
+    model.add(BasicModelItem(style: .value1,
+                             title: "Subject Order",
+                             subtitle: secondaryReviewOrderValueText,
+                             accessoryType: .disclosureIndicator) { [unowned self] in self
+        .didTapSecondaryReviewOrder()
+      })
+
     model.add(SwitchModelItem(style: .subtitle,
                               title: "Back-to-back",
                               subtitle: "Group meaning and reading together",
@@ -311,6 +319,10 @@ class ReviewSettingsViewController: SettingsTableViewController, TKMViewControll
     Settings.reviewOrder.description
   }
 
+  private var secondaryReviewOrderValueText: String {
+    Settings.secondaryReviewOrder.description
+  }
+
   private var taskOrderValueText: String {
     Settings.meaningFirst ? "Meaning first" : "Reading first"
   }
@@ -473,6 +485,11 @@ class ReviewSettingsViewController: SettingsTableViewController, TKMViewControll
     navigationController?.pushViewController(makeReviewOrderViewController(), animated: true)
   }
 
+  private func didTapSecondaryReviewOrder() {
+    navigationController?.pushViewController(makeSecondaryReviewOrderViewController(),
+                                             animated: true)
+  }
+
   private func didTapFonts() {
     perform(segue: StoryboardSegue.ReviewSettings.fonts, sender: self)
   }
@@ -572,6 +589,13 @@ func makeReviewOrderViewController() -> UIViewController {
   let vc = SettingChoiceListViewController(setting: Settings.$reviewOrder, title: "Review Order")
   vc.addChoicesFromEnum()
   return vc
+}
+
+private func makeSecondaryReviewOrderViewController() -> UIViewController {
+  let vs = SettingChoiceListViewController(setting: Settings.$secondaryReviewOrder,
+                                           title: "Review Subject Order")
+  vs.addChoicesFromEnum()
+  return vs
 }
 
 func makeTaskOrderViewController() -> UIViewController {
