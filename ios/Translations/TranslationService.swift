@@ -28,10 +28,8 @@ struct TranslationResult {
 }
 
 /// Traduce textos y subjects con el proveedor que se le inyecta. No sabe nada de HTTP, de DeepL ni
-/// de
-/// colas: la planificación en segundo plano vive en `OfflineTranslation`.
-///
-/// Debe haber una instancia por proveedor configurado, porque el rate limiter es estado compartido.
+/// de colas: la planificación en segundo plano vive en `OfflineTranslation`.
+/// Debe haber una instancia por proveedor configurado, porque rate limiter es un estado compartido.
 final class TranslationService {
   let provider: TranslationProvider
   private let rateLimiter: AdaptiveRateLimiter
@@ -204,7 +202,7 @@ final class TranslationService {
       }
 
       for index in results.indices {
-        TranslationService.applyPhoneticCheck(subject: subjects[index], to: &results[index])
+        Self.applyPhoneticCheck(subject: subjects[index], to: &results[index])
       }
       return results
     }
