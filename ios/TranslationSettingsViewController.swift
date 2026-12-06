@@ -240,9 +240,8 @@ class TranslationSettingsViewController: UITableViewController {
         }
       }
 
-    // Perform download
-    services.localCachingClient.downloadTranslations(upToLevel: Int32(upToLevel),
-                                                     progress: progress)
+    /// Manually trigger translation download for subjects up to a given level
+    services.offlineTranslation.download(upToLevel: Int32(upToLevel), progress: progress)
       .done { [weak self] in
         guard let self = self else { return }
         self.progressObservation?.invalidate()
