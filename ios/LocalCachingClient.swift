@@ -1535,10 +1535,6 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
         self.fetchLevelProgression(progress: childProgress(1)),
         self.fetchVoiceActors(progress: childProgress(1)),
         self.fetchReviewStatistics(progress: childProgress(1)),
-        // Fetch translations if enabled and auto-download is on
-        Settings.translationsEnabled && Settings.translationAutoDownload
-          ? self.startTranslationSync(progress: childProgress(1))
-          : Promise.value(()),
       ])
     }.ensure {
       // we need to make sure that our current, local batch of recent mistakes go up to the cloud

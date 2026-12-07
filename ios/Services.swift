@@ -24,6 +24,7 @@ class TKMServices {
   private(set) var audio: Audio!
   private(set) var radicalCharacterImages: RadicalCharacterImages!
   private(set) var radicalMnemonicImages: RadicalMnemonicImages!
+  private(set) var offlineTranslation: OfflineTranslation!
 
   var client: WaniKaniAPIClient!
   var localCachingClient: LocalCachingClient!
@@ -33,5 +34,6 @@ class TKMServices {
     audio = Audio(services: self)
     radicalCharacterImages = RadicalCharacterImages(services: self)
     radicalMnemonicImages = RadicalMnemonicImages(services: self)
+    offlineTranslation = OfflineTranslation(services: self)
   }
 }
