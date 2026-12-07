@@ -32,32 +32,6 @@ extension LocalCachingClient {
     }
   }
 
-  /// Get a subject with translation applied if available and enabled
-  /// This is the main method to use throughout the app
-  func getSubjectWithTranslation(id: Int64) -> TKMSubject? {
-    // If translations are disabled, just return the original
-    guard Settings.translationsEnabled else {
-      return getSubject(id: id)
-    }
-    // Get the original subject
-    guard let original = getSubject(id: id) else {
-      return nil
-    }
-    return translateSubject(original: original)
-  }
-
-  func getSubjectWithTranslation(japanese: String, type: TKMSubject.TypeEnum) -> TKMSubject? {
-    // If translations are disabled, just return the original
-    guard Settings.translationsEnabled else {
-      return getSubject(japanese: japanese, type: type)
-    }
-    // Get the original subject
-    guard let original = getSubject(japanese: japanese, type: type) else {
-      return nil
-    }
-    return translateSubject(original: original)
-  }
-
   func translateSubject(original: TKMSubject) -> TKMSubject {
     // If translations are disabled, just return the original
     guard Settings.translationsEnabled else {
@@ -110,14 +84,6 @@ extension LocalCachingClient {
       } catch {
         NSLog("[TR] Error saving translation for subject \(translation.subjectID): \(error)")
       }
-    }
-  }
-
-  /// Delete translation for a specific subject and language
-  func markForRetranslation(subjectId: Int64, targetLang: TranslationLanguage) {
-    databaseQueue.inTransaction { db in
-      db.mustExecuteUpdate("DELETE FROM translations WHERE subject_id = ? AND target_lang = ?",
-                           args: [subjectId, targetLang.rawValue])
     }
   }
 
@@ -175,9 +141,8 @@ extension LocalCachingClient {
 
   /// Get subjects that have outdated translations (hash doesn't match).
   /// Recorre TODAS las traducciones del idioma y se detiene al reunir `limit`. Antes solo miraba
-  /// las
-  /// primeras `limit * 2` filas sin ORDER BY, así que las desactualizadas fuera de esas filas nunca
-  /// se detectaban. Se ordena por nivel para retraducir antes lo más cercano al usuario.
+  /// las primeras `limit * 2` filas sin ORDER BY, así que las desactualizadas fuera de esas filas
+  /// nunca se detectaban. Se ordena por nivel para retraducir antes lo más cercano al usuario.
   func getOutdatedTranslations(targetLang: TranslationLanguage, limit: Int = 100) -> [Int64] {
     databaseQueue.inDatabase { db in
       let cursor = db.query("""
