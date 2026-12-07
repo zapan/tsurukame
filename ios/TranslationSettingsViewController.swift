@@ -70,15 +70,16 @@ class TranslationSettingsViewController: UITableViewController {
       month, which is enough to translate about 1,000 subjects.
       """)
 
-      let apiKeyText = Settings.deeplApiKey.isEmpty ? "" : "••••••••"
-      let apiKeyItem = BasicModelItem(style: .value1,
-                                      title: "API Key",
-                                      subtitle: apiKeyText.isEmpty ? "Not configured" : apiKeyText,
-                                      accessoryType: .disclosureIndicator,
-                                      tapHandler: { [weak self] in
-                                        self?.editApiKey()
-                                      })
-      model.add(apiKeyItem)
+      let deeplApiKey = Settings.deeplApiKey.isEmpty ? "" : "••••••••"
+      let deeplApiKeyItem = BasicModelItem(style: .value1,
+                                           title: "API Key",
+                                           subtitle: deeplApiKey
+                                             .isEmpty ? "Not configured" : deeplApiKey,
+                                           accessoryType: .disclosureIndicator,
+                                           tapHandler: { [weak self] in
+                                             self?.editApiKey(providerName: "DeepLProvider")
+                                           })
+      model.add(deeplApiKeyItem)
 
       model.add(BasicModelItem(style: .default,
                                title: "Get Free API Key →",
@@ -86,6 +87,34 @@ class TranslationSettingsViewController: UITableViewController {
                                accessoryType: .none,
                                tapHandler: {
                                  if let url = URL(string: "https://www.deepl.com/pro-api") {
+                                   UIApplication.shared.open(url)
+                                 }
+                               }))
+
+      // Section: Azure API Configuration
+      model.add(section: "Azure API Configuration",
+                footer: """
+                Get a free API key at xxxxxxxxx.com/pro-api. The free tier includes 500,000 characters per \
+                month, which is enough to translate about 1,000 subjects.
+                """)
+
+      let azureApiKey = Settings.azureApiKey.isEmpty ? "" : "••••••••"
+      let azureApiKeyItem = BasicModelItem(style: .value1,
+                                           title: "API Key",
+                                           subtitle: azureApiKey
+                                             .isEmpty ? "Not configured" : azureApiKey,
+                                           accessoryType: .disclosureIndicator,
+                                           tapHandler: { [weak self] in
+                                             self?.editApiKey(providerName: "AzureProvider")
+                                           })
+      model.add(azureApiKeyItem)
+
+      model.add(BasicModelItem(style: .default,
+                               title: "Get Free API Key →",
+                               subtitle: "xxxxxxxxx.com/pro-api",
+                               accessoryType: .none,
+                               tapHandler: {
+                                 if let url = URL(string: "https://www.xxxxxxxxx.com/pro-api") {
                                    UIApplication.shared.open(url)
                                  }
                                }))
@@ -166,14 +195,14 @@ class TranslationSettingsViewController: UITableViewController {
 
   // MARK: - Actions
 
-  private func editApiKey() {
-    let alert = UIAlertController(title: "DeepL API Key",
-                                  message: "Enter your DeepL API authentication key",
+  private func editApiKey(providerName: String) {
+    let alert = UIAlertController(title: "\(providerName) API Key",
+                                  message: "Enter your \(providerName) API authentication key",
                                   preferredStyle: .alert)
 
     alert.addTextField { textField in
       textField.placeholder = "Enter API key"
-      textField.text = Settings.deeplApiKey
+      textField.text = TranslationProviderFactory.getApiKey(for: providerName)
       textField.autocapitalizationType = .none
       textField.autocorrectionType = .no
     }
@@ -181,8 +210,10 @@ class TranslationSettingsViewController: UITableViewController {
     alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
     alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
       if let apiKey = alert.textFields?.first?.text {
-        Settings.deeplApiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        Settings.translationProvider = "DeepLProvider"
+        TranslationProviderFactory.setApiKey(for: providerName,
+                                             apiKey: apiKey
+                                               .trimmingCharacters(in: .whitespacesAndNewlines))
+        Settings.translationProvider = providerName
         self?.rerender()
       }
     })

@@ -20,16 +20,40 @@ import WaniKaniAPI
 enum TranslationProviderFactory {
   static func makeCurrent() -> TranslationProvider? {
     let translationProvider = Settings.translationProvider
+    let apiKey = TranslationProviderFactory.getApiKey(for: translationProvider)
+    guard !apiKey.isEmpty else {
+      return nil
+    }
+
     switch translationProvider {
     case "DeepLProvider":
-      let apiKey = Settings.deeplApiKey
-      guard !apiKey.isEmpty else {
-        return nil
-      }
       return DeepLProvider(apiKey: apiKey)
-
+    case "AzureProvider":
+      return AzureProvider(subscriptionKey: apiKey, region: "westeurope")
     default:
       return nil
+    }
+  }
+
+  static func getApiKey(for provider: String) -> String {
+    switch provider {
+    case "DeepLProvider":
+      return Settings.deeplApiKey
+    case "AzureProvider":
+      return Settings.azureApiKey
+    default:
+      return ""
+    }
+  }
+
+  static func setApiKey(for provider: String, apiKey: String) {
+    switch provider {
+    case "DeepLProvider":
+      Settings.deeplApiKey = apiKey
+    case "AzureProvider":
+      Settings.azureApiKey = apiKey
+    default:
+      break
     }
   }
 }

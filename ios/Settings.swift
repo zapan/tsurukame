@@ -224,6 +224,7 @@ protocol SettingProtocol {
   @EnumSetting(TranslationLanguage.spanish,
                "translationLanguage") static var translationLanguage: TranslationLanguage
   @Setting("", #keyPath(deeplApiKey)) static var deeplApiKey: String
+  @Setting("", #keyPath(azureApiKey)) static var azureApiKey: String
   @Setting("", #keyPath(translationProvider)) static var translationProvider: String
   @Setting(true, #keyPath(translationAutoDownload)) static var translationAutoDownload: Bool
   @Setting(false, #keyPath(translationCellular)) static var translationCellular: Bool
