@@ -94,7 +94,9 @@ final class OfflineTranslation {
 
   private let errorLock = NSLock()
   private var _lastError: TranslationError?
-  private var outdatedObserver: NSObjectProtocol?
+  private var autoSyncRunning = false // solo en `queue`
+  private var outdatedScanNeeded = true // true al arrancar: un escaneo por lanzamiento
+  private var observers: [NSObjectProtocol] = []
 
   /// Último error fatal (clave inválida, cuota agotada, rate limit). nil si todo va bien.
   var lastError: TranslationError? {
@@ -106,15 +108,37 @@ final class OfflineTranslation {
   init(services: TKMServices) {
     self.services = services
 
-    outdatedObserver = NotificationCenter.default
+    // Mismo patrón que OfflineAudio: .lccUserInfoChanged se publica al final de cada sync.
+    observers.append(NotificationCenter.default
+      .addObserver(forName: .lccUserInfoChanged, object: nil, queue: nil) { [weak self] _ in
+        self?.autoSync()
+      })
+
+    // Hoy nadie observa esta: se publica cuando WaniKani trae subjects nuevos o cambiados.
+    observers.append(NotificationCenter.default
+      .addObserver(forName: .lccSubjectsChanged, object: nil, queue: nil) { [weak self] _ in
+        self?.queue.async {
+          self?.outdatedScanNeeded = true
+        }
+      })
+
+    observers.append(NotificationCenter.default
       .addObserver(forName: .translationOutdated, object: nil, queue: nil) { [weak self] note in
         self?.subjectOutdated(note)
-      }
+      })
   }
 
   deinit {
-    if let observer = outdatedObserver {
-      NotificationCenter.default.removeObserver(observer)
+    observers.forEach { NotificationCenter.default.removeObserver($0) }
+  }
+
+  private func autoSync() {
+    queue.async {
+      guard Settings.translationsEnabled, Settings.translationAutoDownload,
+            !self.autoSyncRunning else { return }
+      self.autoSyncRunning = true
+      self.sync(progress: Progress(totalUnitCount: -1))
+        .ensure(on: self.queue) { self.autoSyncRunning = false }
     }
   }
 

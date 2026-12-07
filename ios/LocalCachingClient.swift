@@ -55,7 +55,6 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
   let client: WaniKaniAPIClient
   let reachability: Reachability
 
-  private var offlineTranslation: OfflineTranslation!
   private var db: FMDatabaseQueue!
   private var dateFormatter: DateFormatter
   private var keyValueStore: NSUbiquitousKeyValueStore
@@ -1473,17 +1472,6 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
     }
   }
 
-  // MARK: - Translation Sync
-
-  //
-  // La planificación, la cola y las llamadas al proveedor viven en `OfflineTranslation`.
-  // Estas dos funciones mantienen la API que usan los controladores.
-
-  /// Start translation sync process (automático)
-  func startTranslationSync(progress: Progress) -> Promise<Void> {
-    offlineTranslation.sync(progress: progress)
-  }
-
   func sync(quick: Bool, progress: Progress) -> PMKFinalizer {
     guard !busySyncing && reachability.isReachable() else {
       // Set isFinished to true so the caller knows we didn't do any work.
@@ -1547,10 +1535,6 @@ class LocalCachingClient: NSObject, SubjectLevelGetter {
         self.fetchLevelProgression(progress: childProgress(1)),
         self.fetchVoiceActors(progress: childProgress(1)),
         self.fetchReviewStatistics(progress: childProgress(1)),
-        // Fetch translations if enabled and auto-download is on
-        Settings.translationsEnabled && Settings.translationAutoDownload
-          ? self.startTranslationSync(progress: childProgress(1))
-          : Promise.value(()),
       ])
     }.ensure {
       // we need to make sure that our current, local batch of recent mistakes go up to the cloud
