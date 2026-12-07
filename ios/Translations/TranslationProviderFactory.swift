@@ -19,10 +19,17 @@ import WaniKaniAPI
 /// Cuando el usuario pueda elegir proveedor, solo cambia este método.
 enum TranslationProviderFactory {
   static func makeCurrent() -> TranslationProvider? {
-    let apiKey = Settings.deeplApiKey
-    guard !apiKey.isEmpty else {
+    let translationProvider = Settings.translationProvider
+    switch translationProvider {
+    case "DeepLProvider":
+      let apiKey = Settings.deeplApiKey
+      guard !apiKey.isEmpty else {
+        return nil
+      }
+      return DeepLProvider(apiKey: apiKey)
+
+    default:
       return nil
     }
-    return DeepLProvider(apiKey: apiKey)
   }
 }

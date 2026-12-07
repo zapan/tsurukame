@@ -137,7 +137,7 @@ class TranslationSettingsViewController: UITableViewController {
                                tapHandler: nil))
 
       // Show download button if not everything is translated
-      if translated < total, !Settings.deeplApiKey.isEmpty {
+      if translated < total, !Settings.translationProvider.isEmpty {
         model.add(BasicModelItem(style: .default,
                                  title: "Download Translations Now",
                                  subtitle: "Translate all subjects up to your current level",
@@ -182,6 +182,7 @@ class TranslationSettingsViewController: UITableViewController {
     alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
       if let apiKey = alert.textFields?.first?.text {
         Settings.deeplApiKey = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        Settings.translationProvider = "DeepLProvider"
         self?.rerender()
       }
     })
@@ -198,8 +199,8 @@ class TranslationSettingsViewController: UITableViewController {
 
   private func startManualTranslation() {
     NSLog("[TR] startManualTranslation!")
-    guard !Settings.deeplApiKey.isEmpty else {
-      showError(message: "Please configure your DeepL API key first.")
+    guard !Settings.translationProvider.isEmpty else {
+      showError(message: "Please configure your translation provider first.")
       return
     }
 
