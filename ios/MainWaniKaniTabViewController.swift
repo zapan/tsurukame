@@ -15,6 +15,8 @@
 import Foundation
 import WaniKaniAPI
 
+private let kSRSStagesURL = URL(string: "https://knowledge.wanikani.com/wanikani/srs-stages/")!
+
 private func setTableViewCellCount(_ item: BasicModelItem, count: Int,
                                    disabledMessage: String? = nil) -> Bool {
   item.subtitle = count < 0 ? "-" : "\(count)"
@@ -84,6 +86,7 @@ class MainWaniKaniTabViewController: UITableViewController {
     let recentLessonCount = services.localCachingClient.recentLessonCount
     let leechCount = services.localCachingClient.leechCount
     let upcomingReviews = services.localCachingClient.upcomingReviews
+    let reviewComposition = services.localCachingClient.availableSubjects.reviewComposition
     let currentLevelAssignments = services.localCachingClient.getAssignmentsAtUsersCurrentLevel()
 
     let model = MutableTableModel(tableView: tableView)
@@ -109,8 +112,7 @@ class MainWaniKaniTabViewController: UITableViewController {
       model.add(hero)
 
       model.add(section: "Upcoming reviews")
-      model.add(UpcomingReviewsChartItem(upcomingReviews: upcomingReviews,
-                                         currentReviewCount: reviews,
+      model.add(UpcomingReviewsChartItem(reviewComposition: reviewComposition,
                                          date: now) { [unowned self] in self.showTableForecast()
         })
       model
@@ -203,6 +205,11 @@ class MainWaniKaniTabViewController: UITableViewController {
     addShowRemainingAllItems(model: model, level: Int(user.currentLevel))
 
     model.add(section: "All levels")
+    model.sections[model.sections.count - 1].headerInfoButton = TableModel
+      .HeaderInfoButton(accessibilityLabel: "About SRS stages",
+                        accessibilityIdentifier: "allLevelsInfoButton") {
+        UIApplication.shared.open(kSRSStagesURL)
+      }
     var srsCounts = [SRSStageCategory: Int]()
     for category in SRSStageCategory.apprentice ... SRSStageCategory.burned {
       srsCounts[category] = Int(services.localCachingClient.srsCategoryCounts[category.rawValue])
