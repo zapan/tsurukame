@@ -1118,7 +1118,10 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
     if shown {
       subjectDetailsView.isHidden = false
       if cheats, !isAnkiModeActiveForCurrentTask {
-        addSynonymButton.isHidden = false
+        // Display the “Add Synonym” button if it is a review or if it is a lesson on meaning
+        if !(delegate is LessonsViewController) || session.activeTaskType == .meaning {
+          addSynonymButton.isHidden = false
+        }
       }
       if isAnkiModeActiveForCurrentTask, Settings.allowSkippingReviews {
         submitButton.isHidden = true
@@ -1624,7 +1627,9 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
 
   @IBAction func revealAnswerButtonPressed(_: Any) {
     let task = Settings.showFullAnswer ? nil : session.activeTask
-    subjectDetailsView.update(withSubject: session.activeSubject,
+    let translatedSubject = services.localCachingClient
+      .translateSubject(original: session.activeSubject)
+    subjectDetailsView.update(withSubject: translatedSubject,
                               studyMaterials: session.activeStudyMaterials,
                               assignment: session.activeAssignment, task: task)
 
@@ -1644,26 +1649,30 @@ class ReviewViewController: UIViewController, UITextFieldDelegate, SubjectDelega
   @IBAction func addSynonymButtonPressed(_: Any) {
     var actions: [BottomSheetAction] = []
 
-    actions.append(BottomSheetAction(title: "My answer was correct") { [weak self] in
-      self?.markCorrect()
-    })
-
-    if isAnkiModeActiveForCurrentTask {
-      actions.append(BottomSheetAction(title: "My answer was incorrect") { [weak self] in
-        self?.markIncorrect()
+    // These options are available in reviews only, just as they have been up to now
+    if !(delegate is LessonsViewController) {
+      actions.append(BottomSheetAction(title: "My answer was correct") { [weak self] in
+        self?.markCorrect()
       })
+
+      if isAnkiModeActiveForCurrentTask {
+        actions.append(BottomSheetAction(title: "My answer was incorrect") { [weak self] in
+          self?.markIncorrect()
+        })
+      }
+
+      actions.append(BottomSheetAction(title: "Ask again later") { [weak self] in
+        self?.askAgain()
+      })
+
+      if session.activeSubject.subjectType == .vocabulary && Settings.allowExcludeItems {
+        actions.append(BottomSheetAction(title: "Exclude this item") { [weak self] in
+          self?.exclude()
+        })
+      }
     }
 
-    actions.append(BottomSheetAction(title: "Ask again later") { [weak self] in
-      self?.askAgain()
-    })
-
-    if session.activeSubject.subjectType == .vocabulary && Settings.allowExcludeItems {
-      actions.append(BottomSheetAction(title: "Exclude this item") { [weak self] in
-        self?.exclude()
-      })
-    }
-
+    // Add synonym option is available in both reviews and lessons
     if session.activeTaskType == .meaning {
       actions.append(BottomSheetAction(title: "Add synonym") { [weak self] in
         self?.addSynonym()

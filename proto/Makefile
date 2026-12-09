@@ -12,4 +12,4 @@ generate:
 		--plugin=protoc-gen-swift=$$($(SWIFT_BUILD) --show-bin-path)/protoc-gen-swift \
 		--swift_out=../ios/WaniKaniAPI/Sources/WaniKaniAPI \
 		--swift_opt=Visibility=Public \
-		wanikani_api.proto
+		wanikani_api.proto translations.proto
