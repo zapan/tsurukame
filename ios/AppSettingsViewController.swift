@@ -125,11 +125,6 @@ class AppSettingsViewController: SettingsTableViewController, TKMViewController 
     navigationController?.pushViewController(makeInterfaceStyleViewController(), animated: true)
   }
 
-  private func didTapTranslations() {
-    let vc = TranslationSettingsViewController(services: services)
-    navigationController?.pushViewController(vc, animated: true)
-  }
-
   private func allReviewsSwitchChanged(_ switchView: UISwitch) {
     promptForNotifications(switchView: switchView) { granted in
       Settings.notificationsAllReviews = granted
@@ -140,6 +135,11 @@ class AppSettingsViewController: SettingsTableViewController, TKMViewController 
     promptForNotifications(switchView: switchView) { granted in
       Settings.notificationsBadging = granted
     }
+  }
+
+  private func didTapTranslations() {
+    let vc = TranslationSettingsViewController(services: services)
+    navigationController?.pushViewController(vc, animated: true)
   }
 
   private func soundSwitchChanged(_ switchView: UISwitch) {
