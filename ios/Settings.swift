@@ -57,34 +57,6 @@ typealias SettingEnum = CaseIterable & Codable & CustomStringConvertible & RawRe
   }
 }
 
-@objc enum AnkiModeTaskType: UInt, SettingEnum {
-  case both = 1
-  case readingOnly = 2
-  case meaningOnly = 3
-
-  var description: String {
-    switch self {
-    case .both: return "Both"
-    case .readingOnly: return "Reading only"
-    case .meaningOnly: return "Meaning only"
-    }
-  }
-}
-
-@objc enum SRSLevelIndicatorStyle: UInt, SettingEnum {
-  case none = 1
-  case bubble = 2
-  case dots = 3
-
-  var description: String {
-    switch self {
-    case .none: return "None"
-    case .bubble: return "Bubble"
-    case .dots: return "Dots"
-    }
-  }
-}
-
 enum TranslationLanguage: String, SettingEnum {
   case spanish = "ES"
   case french = "FR"
@@ -114,6 +86,34 @@ enum TranslationLanguage: String, SettingEnum {
 
   var displayName: String {
     "\(flagEmoji) \(description)"
+  }
+}
+
+@objc enum AnkiModeTaskType: UInt, SettingEnum {
+  case both = 1
+  case readingOnly = 2
+  case meaningOnly = 3
+
+  var description: String {
+    switch self {
+    case .both: return "Both"
+    case .readingOnly: return "Reading only"
+    case .meaningOnly: return "Meaning only"
+    }
+  }
+}
+
+@objc enum SRSLevelIndicatorStyle: UInt, SettingEnum {
+  case none = 1
+  case bubble = 2
+  case dots = 3
+
+  var description: String {
+    switch self {
+    case .none: return "None"
+    case .bubble: return "Bubble"
+    case .dots: return "Dots"
+    }
   }
 }
 
