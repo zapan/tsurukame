@@ -32,6 +32,20 @@ extension LocalCachingClient {
     }
   }
 
+  /// Get translations
+  func getTranslations() -> [TKMTranslatedSubject] {
+    databaseQueue.inDatabase { db in
+      let cursor = db.query("SELECT pb FROM translations")
+      var results = [TKMTranslatedSubject]()
+      while cursor.next() {
+        if let subject: TKMTranslatedSubject = cursor.proto(forColumnIndex: 0) {
+          results.append(subject)
+        }
+      }
+      return results
+    }
+  }
+
   func translateSubject(original: TKMSubject) -> TKMSubject {
     // If translations are disabled, just return the original
     guard Settings.translationsEnabled else {
