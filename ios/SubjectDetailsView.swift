@@ -851,7 +851,7 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
     var result = text
 
     // Pattern to match <mark title="..." class="...">text</mark>
-    let pattern = #"<mark\s+[^>]*class="([^"]+)"[^>]*>([^<]+)</mark>"#
+    let pattern = #"<mark\s+title="([^"]+)"[^>]*>([^<]+)</mark>"#
 
     guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
       return result
@@ -874,13 +874,13 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
       // Map title to tag name
       let tagName: String
       switch title.lowercased() {
-      case "reading-highlight":
+      case "reading":
         tagName = "reading"
-      case "kanji-highlight":
+      case "kanji":
         tagName = "kanji"
-      case "radical-highlight":
+      case "radical":
         tagName = "radical"
-      case "vocabulary-highlight":
+      case "vocabulary":
         tagName = "vocabulary"
       default:
         tagName = "b" // fallback to bold for unknown types
@@ -891,5 +891,20 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
     }
 
     return result
+  }
+}
+
+extension String {
+  var htmlDecoded: String {
+    guard let data = data(using: .utf8) else { return self }
+    let options: [NSAttributedString.DocumentReadingOptionKey: Any] = [
+      .documentType: NSAttributedString.DocumentType.html,
+      .characterEncoding: String.Encoding.utf8.rawValue,
+    ]
+    guard let attributedString = try? NSAttributedString(data: data, options: options,
+                                                         documentAttributes: nil) else {
+      return self
+    }
+    return attributedString.string
   }
 }
