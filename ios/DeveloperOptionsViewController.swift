@@ -74,6 +74,13 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
       })
 
     model.add(BasicModelItem(style: .subtitle,
+                             title: "Import translations database",
+                             subtitle: "To attach to bug reports or email to the developer",
+                             accessoryType: .disclosureIndicator) { [unowned self] in
+        didTapImportTranslationsDatabaseFromCsv()
+      })
+
+    model.add(BasicModelItem(style: .subtitle,
                              title: "Clear avatar image cache",
                              subtitle: "If your avatar isn't loading, try clearing the image cache.",
                              accessoryType: .none) { [unowned self] in didTapClearImageCache() })
@@ -121,6 +128,121 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
     let c = UIActivityViewController(activityItems: [csv],
                                      applicationActivities: nil)
     present(c, animated: true, completion: nil)
+  }
+
+  private func didTapImportTranslationsDatabaseFromCsv() {
+    let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+    if let content = readCSVFile(from: url) {
+      let translations = importCSV(content: content)
+
+      var updatedCount = 0
+      for translation in translations {
+        if let targetLang = TranslationLanguage(rawValue: translation.targetLang),
+           let translationToCompare = services.localCachingClient
+           .getTranslation(subjectId: translation.subjectID, targetLang: targetLang) {
+          if translationToCompare != translation {
+            services.localCachingClient.saveTranslation(translation: translation)
+            updatedCount += 1
+          }
+        }
+      }
+      NSLog("Updated translations: \(updatedCount)")
+    }
+  }
+
+  /// Lee el contenido del CSV en una URL
+  /// - Parameter url: URL del archivo CSV a leer
+  /// - Returns: Contenido del CSV como String, o nil si falla
+  private func readCSVFile(from url: URL) -> String? {
+    // Acceso con seguridad a recurso externo
+    let accessGranted = url.startAccessingSecurityScopedResource()
+    defer { if accessGranted { url.stopAccessingSecurityScopedResource() } }
+
+    do {
+      NSLog("Importing CSV: url=\(url) ")
+      let data = try Data(contentsOf: url)
+      guard let content = String(data: data, encoding: .utf8) else {
+        NSLog("Error: no se pudo decodificar el contenido como UTF‑8 para \(url)")
+        return nil
+      }
+      return content
+    } catch {
+      NSLog("Error al leer el CSV en \(url): \(error.localizedDescription)")
+      return nil
+    }
+  }
+
+  /// Importa los datos de un CSV
+  private func importCSV(content: String) -> [TKMTranslatedSubject] {
+    let lines = content.components(separatedBy: .newlines)
+    guard lines.count > 1 else { return [] }
+
+    var importedTranslations: [TKMTranslatedSubject] = []
+    for line in lines.dropFirst() {
+      let parsedRow = parseCSVRow(line, delimiter: ";")
+      guard parsedRow.count == 17 else { continue }
+
+      var translation = TKMTranslatedSubject()
+      translation.subjectID = Int64(parsedRow[0]) ?? 0
+      if !parsedRow[1].isEmpty { translation.targetLang = parsedRow[1] }
+      if !parsedRow[2].isEmpty { translation.originalHash = parsedRow[2] }
+      if !parsedRow[3].isEmpty { translation.radicalMnemonic = parsedRow[3] }
+      if !parsedRow[4].isEmpty { translation.radicalDeprecatedMnemonic = parsedRow[4] }
+      if !parsedRow[5].isEmpty { translation.kanjiMeaningMnemonic = parsedRow[5] }
+      if !parsedRow[6].isEmpty { translation.kanjiMeaningHint = parsedRow[6] }
+      if !parsedRow[7].isEmpty { translation.kanjiReadingMnemonic = parsedRow[7] }
+      if !parsedRow[8].isEmpty { translation.kanjiReadingHint = parsedRow[8] }
+      if !parsedRow[9].isEmpty { translation.vocabularyMeaningExplanation = parsedRow[9] }
+      if !parsedRow[10].isEmpty { translation.vocabularyReadingExplanation = parsedRow[10] }
+      if !parsedRow[11].isEmpty {
+        translation.vocabularySentenceEnglish = parsedRow[11].components(separatedBy: " | ")
+      }
+      if !parsedRow[12].isEmpty {
+        translation.readingMnemonicUsesEnglish = parsedRow[12].lowercased() == "true"
+      }
+      if !parsedRow[13].isEmpty {
+        translation.readingExplanationUsesEnglish = parsedRow[13].lowercased() == "true"
+      }
+      translation.createdAt = Int32(parsedRow[14]) ?? 0
+      translation.updatedAt = Int32(parsedRow[15]) ?? 0
+      translation.translationVersion = Int32(parsedRow[16]) ?? 0
+      importedTranslations.append(translation)
+    }
+
+    NSLog("[Import] finished")
+    return importedTranslations
+  }
+
+  func parseCSVRow(_ line: String, delimiter: Character = ";") -> [String] {
+    var fields: [String] = []
+    var current = ""
+    var insideQuotes = false
+    var iterator = line.makeIterator()
+
+    while let char = iterator.next() {
+      if char == "\"" {
+        if insideQuotes {
+          // Mira si el siguiente carácter también es " (comilla escapada "")
+          var lookahead = iterator
+          if let nextChar = lookahead.next(), nextChar == "\"" {
+            current.append("\"")
+            iterator = lookahead
+          } else {
+            insideQuotes = false
+          }
+        } else {
+          insideQuotes = true
+        }
+      } else if char == delimiter && !insideQuotes {
+        fields.append(current)
+        current = ""
+      } else {
+        current.append(char)
+      }
+    }
+
+    fields.append(current)
+    return fields
   }
 
   // MARK: - CSV Export/Import
