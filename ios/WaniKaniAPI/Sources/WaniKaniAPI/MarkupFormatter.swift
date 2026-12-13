@@ -21,6 +21,21 @@ private let kTagRE =
     #"(?: href="([^"]+)"[^>]*)?"# +
     #"[\]>])"#, options: [.caseInsensitive])
 
+extension String {
+  var htmlDecoded: String {
+    guard let data = data(using: .utf8) else { return self }
+    let options: [NSAttributedString.DocumentReadingOptionKey: Any] = [
+      .documentType: NSAttributedString.DocumentType.html,
+      .characterEncoding: String.Encoding.utf8.rawValue,
+    ]
+    guard let attributedString = try? NSAttributedString(data: data, options: options,
+                                                         documentAttributes: nil) else {
+      return self
+    }
+    return attributedString.string
+  }
+}
+
 public func parseFormattedText(_ text: String?) -> [TKMFormattedText] {
   var ret = [TKMFormattedText]()
   guard let text = text else {
@@ -46,7 +61,7 @@ public func parseFormattedText(_ text: String?) -> [TKMFormattedText] {
     // Add this text.
     if !text.isEmpty {
       var formattedText = TKMFormattedText()
-      formattedText.text = text
+      formattedText.text = text.htmlDecoded
       formattedText.format = formatStack
       if let url = linkUrlStack.last {
         formattedText.linkURL = url
