@@ -22,17 +22,58 @@ private let kTagRE =
     #"[\]>])"#, options: [.caseInsensitive])
 
 extension String {
-  var htmlDecoded: String {
-    guard let data = data(using: .utf8) else { return self }
-    let options: [NSAttributedString.DocumentReadingOptionKey: Any] = [
-      .documentType: NSAttributedString.DocumentType.html,
-      .characterEncoding: String.Encoding.utf8.rawValue,
+  var htmlEntitiesDecoded: String {
+    let namedEntities: [String: String] = [
+      "&amp;": "&",
+      "&lt;": "<",
+      "&gt;": ">",
+      "&quot;": "\"",
+      "&apos;": "'",
+      "&#39;": "'",
+      "&nbsp;": "\u{00A0}",
+      "&aacute;": "á", "&eacute;": "é", "&iacute;": "í", "&oacute;": "ó", "&uacute;": "ú",
+      "&Aacute;": "Á", "&Eacute;": "É", "&Iacute;": "Í", "&Oacute;": "Ó", "&Uacute;": "Ú",
+      "&ntilde;": "ñ", "&Ntilde;": "Ñ",
+      "&euro;": "€", "&copy;": "©", "&reg;": "®", "&mdash;": "—",
     ]
-    guard let attributedString = try? NSAttributedString(data: data, options: options,
-                                                         documentAttributes: nil) else {
-      return self
+
+    var result = self
+
+    // 1. Entidades numéricas hexadecimales: &#x...;
+    if let hexRegex = try? NSRegularExpression(pattern: "&#x([0-9A-Fa-f]+);") {
+      let matches = hexRegex.matches(in: result, range: NSRange(result.startIndex..., in: result))
+        .reversed()
+      for match in matches {
+        if let fullRange = Range(match.range, in: result),
+           let hexRange = Range(match.range(at: 1), in: result),
+           let value = UInt32(result[hexRange], radix: 16),
+           let scalar = UnicodeScalar(value) {
+          result.replaceSubrange(fullRange, with: String(Character(scalar)))
+        }
+      }
     }
-    return attributedString.string
+
+    // 2. Entidades numéricas decimales: &#...;
+    if let decRegex = try? NSRegularExpression(pattern: "&#([0-9]+);") {
+      let matches = decRegex.matches(in: result, range: NSRange(result.startIndex..., in: result))
+        .reversed()
+      for match in matches {
+        if let fullRange = Range(match.range, in: result),
+           let decRange = Range(match.range(at: 1), in: result),
+           let value = UInt32(result[decRange], radix: 10),
+           let scalar = UnicodeScalar(value) {
+          result.replaceSubrange(fullRange, with: String(Character(scalar)))
+        }
+      }
+    }
+
+    // 3. Entidades con nombre (reemplaza &amp; al final para no doble-decodificar &amp;lt;)
+    for (entity, char) in namedEntities where entity != "&amp;" {
+      result = result.replacingOccurrences(of: entity, with: char)
+    }
+    result = result.replacingOccurrences(of: "&amp;", with: "&")
+
+    return result
   }
 }
 
@@ -61,7 +102,7 @@ public func parseFormattedText(_ text: String?) -> [TKMFormattedText] {
     // Add this text.
     if !text.isEmpty {
       var formattedText = TKMFormattedText()
-      formattedText.text = text.htmlDecoded
+      formattedText.text = text.htmlEntitiesDecoded
       formattedText.format = formatStack
       if let url = linkUrlStack.last {
         formattedText.linkURL = url
