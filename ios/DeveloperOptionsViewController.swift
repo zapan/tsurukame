@@ -132,10 +132,10 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
 
   private func didTapImportTranslationsDatabaseFromCsv() {
     let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+
+    var updatedCount = 0
     if let content = readCSVFile(from: url) {
       let translations = importCSV(content: content)
-
-      var updatedCount = 0
       for translation in translations {
         if let targetLang = TranslationLanguage(rawValue: translation.targetLang),
            let translationToCompare = services.localCachingClient
@@ -146,8 +146,14 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
           }
         }
       }
-      NSLog("Updated translations: \(updatedCount)")
     }
+
+    NSLog("Updated translations: \(updatedCount)")
+    let alert = UIAlertController(title: "Import translations finished",
+                                  message: "\(updatedCount) translations were updated in the database.",
+                                  preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+    present(alert, animated: true, completion: nil)
   }
 
   /// Lee el contenido del CSV en una URL
