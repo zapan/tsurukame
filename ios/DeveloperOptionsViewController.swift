@@ -15,6 +15,7 @@
 import Foundation
 import UIKit
 import WaniKaniAPI
+import UniformTypeIdentifiers
 
 class DeveloperOptionsViewController: SettingsTableViewController, TKMViewController {
   private let services: TKMServices
@@ -70,14 +71,14 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
                              title: "Export translations table",
                              subtitle: "To attach to bug reports or email to the developer",
                              accessoryType: .disclosureIndicator) { [unowned self] in
-        didTapExportTranslationsToCsv()
+        didTapExportTranslationsToCSV()
       })
 
     model.add(BasicModelItem(style: .subtitle,
                              title: "Import translations table",
-                             subtitle: "To attach to bug reports or email to the developer",
+                             subtitle: "Update translations from a CSV file",
                              accessoryType: .disclosureIndicator) { [unowned self] in
-        didTapImportTranslationsFromCsv()
+        didTapImportTranslationsFromCSV()
       })
 
     model.add(BasicModelItem(style: .subtitle,
@@ -90,6 +91,26 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
     model.reloadTable()
   }
 
+  // MARK: - Presentation helpers
+
+  private func presentAlert(title: String, message: String?) {
+    let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+    present(alert, animated: true, completion: nil)
+  }
+
+  private func presentActivityController(activityItems: [Any]) {
+    let activityController = UIActivityViewController(activityItems: activityItems,
+                                                      applicationActivities: nil)
+    // Required on iPad, where the activity controller is presented as a popover.
+    if let popover = activityController.popoverPresentationController {
+      popover.sourceView = view
+      popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+      popover.permittedArrowDirections = []
+    }
+    present(activityController, animated: true, completion: nil)
+  }
+
   // MARK: - Tap handlers
 
   private func didTapApiBaseUrl() {
@@ -100,51 +121,79 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
   }
 
   private func didTapExportDatabase() {
-    let c = UIActivityViewController(activityItems: [LocalCachingClient.databaseUrl()],
-                                     applicationActivities: nil)
-    present(c, animated: true, completion: nil)
+    presentActivityController(activityItems: [LocalCachingClient.databaseUrl()])
   }
 
-  private func didTapExportTranslationsToCsv() {
+  private func didTapExportTranslationsToCSV() {
     do {
-      let translationHelper = TranslationHelper(services: services)
-      let csv = try translationHelper.exportTranslationsToCSV()
-      let c = UIActivityViewController(activityItems: [csv], applicationActivities: nil)
-      present(c, animated: true, completion: nil)
+      let csv = try TranslationHelper(services: services).exportTranslationsToCSV()
+      presentActivityController(activityItems: [csv])
     } catch let error as TranslationHelperError {
-      let alert = UIAlertController(title: error.title,
-                                    message: error.description, preferredStyle: .alert)
-      alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
-      present(alert, animated: true, completion: nil)
+      presentAlert(title: error.title, message: error.description)
     } catch {
       NSLog("didTapExportTranslationsToCsv unknow error!")
+      presentAlert(title: "Export translations failed", message: error.localizedDescription)
     }
   }
 
-  private func didTapImportTranslationsFromCsv() {
-    var title = "Import translations finished"
-    var description = "Translations were updated in the database."
-    do {
-      let translationHelper = TranslationHelper(services: services)
-      let updatedCount = try translationHelper.importTranslationsFromCSV()
-      description = "\(updatedCount) translations were updated in the database."
-    } catch let error as TranslationHelperError {
-      title = error.title
-      description = error.description
-    } catch {
-      title = "Unknow error"
-      description = "Unknow error"
+  private func didTapImportTranslationsFromCSV() {
+    let picker: UIDocumentPickerViewController
+    if #available(iOS 14.0, *) {
+      picker = UIDocumentPickerViewController(forOpeningContentTypes: [.commaSeparatedText])
+    } else {
+      picker = UIDocumentPickerViewController(documentTypes: ["public.comma-separated-values-text"],
+                                              in: .import)
     }
+    picker.delegate = self
+    picker.allowsMultipleSelection = false
+    present(picker, animated: true, completion: nil)
+  }
 
-    let alert = UIAlertController(title: title, message: description, preferredStyle: .alert)
-    alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+  private func confirmImportTranslations(from url: URL) {
+    let alert = UIAlertController(title: "Import translations?",
+                                  message: "Translations in the local database will be updated " +
+                                    "with the contents of \(url.lastPathComponent).",
+                                  preferredStyle: .alert)
+    alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: nil))
+    alert.addAction(UIAlertAction(title: "Import", style: .destructive) { [weak self] _ in
+      self?.importTranslations(from: url)
+    })
     present(alert, animated: true, completion: nil)
+  }
+
+  private func importTranslations(from url: URL) {
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      guard let self = self else { return }
+
+      let result: (title: String, message: String)
+      do {
+        let updatedCount = try TranslationHelper(services: self.services)
+          .importTranslationsFromCSV(url: url)
+        result = ("Import translations finished",
+                  "\(updatedCount) translations were updated in the database.")
+      } catch let error as TranslationHelperError {
+        result = (error.title, error.description)
+      } catch {
+        result = ("Unknown error", error.localizedDescription)
+      }
+
+      DispatchQueue.main.async {
+        self.presentAlert(title: result.title, message: result.message)
+      }
+    }
   }
 
   private func didTapClearImageCache() {
     HNKCache.shared().removeAllImages()
-    let c = UIAlertController(title: "Image cache cleared", message: nil, preferredStyle: .alert)
-    c.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
-    present(c, animated: true, completion: nil)
+    presentAlert(title: "Image cache cleared", message: nil)
+  }
+}
+
+// MARK: - UIDocumentPickerDelegate
+
+extension DeveloperOptionsViewController: UIDocumentPickerDelegate {
+  func documentPicker(_: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    guard let url = urls.first else { return }
+    confirmImportTranslations(from: url)
   }
 }

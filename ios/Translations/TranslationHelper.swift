@@ -56,9 +56,7 @@ class TranslationHelper {
     self.services = services
   }
 
-  public func importTranslationsFromCSV() throws -> Int {
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
-
+  public func importTranslationsFromCSV(url: URL) throws -> Int {
     guard FileManager.default.fileExists(atPath: url.path) else {
       throw TranslationHelperError.fileNotFound(url)
     }
@@ -108,7 +106,7 @@ class TranslationHelper {
       throw TranslationHelperError.createCsvError
     }
 
-    let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+    let url: URL = LocalCachingClient.translationsCsv()
     do {
       try csv.write(to: url, atomically: true, encoding: .utf8)
     } catch {

@@ -208,4 +208,8 @@ extension LocalCachingClient {
                                            translation: TKMTranslatedSubject) -> TKMSubject {
     SubjectField.merge(translation, into: original)
   }
+
+  class func translationsCsv() -> URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+  }
 }
