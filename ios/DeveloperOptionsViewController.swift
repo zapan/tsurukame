@@ -113,8 +113,7 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
       present(c, animated: true, completion: nil)
     } catch let error as TranslationHelperError {
       let alert = UIAlertController(title: error.title,
-                                    message: error.description,
-                                    preferredStyle: .alert)
+                                    message: error.description, preferredStyle: .alert)
       alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
       present(alert, animated: true, completion: nil)
     } catch {
@@ -123,13 +122,21 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
   }
 
   private func didTapImportTranslationsFromCsv() {
-    let translationHelper = TranslationHelper(services: services)
-    let updatedCount = translationHelper.importTranslationsFromCSV()
-    NSLog("Updated translations: \(updatedCount)")
+    var title = "Import translations finished"
+    var description = "Translations were updated in the database."
+    do {
+      let translationHelper = TranslationHelper(services: services)
+      let updatedCount = try translationHelper.importTranslationsFromCSV()
+      description = "\(updatedCount) translations were updated in the database."
+    } catch let error as TranslationHelperError {
+      title = error.title
+      description = error.description
+    } catch {
+      title = "Unknow error"
+      description = "Unknow error"
+    }
 
-    let alert = UIAlertController(title: "Import translations finished",
-                                  message: "\(updatedCount) translations were updated in the database.",
-                                  preferredStyle: .alert)
+    let alert = UIAlertController(title: title, message: description, preferredStyle: .alert)
     alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
     present(alert, animated: true, completion: nil)
   }

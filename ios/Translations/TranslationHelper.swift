@@ -18,63 +18,83 @@ import WaniKaniAPI
 
 enum TranslationHelperError: Error {
   case noTranslations
-  case creteCsvError
+  case createCsvError
+  case writeCsvError
+  case fileNotFound(URL)
+  case invalidLanguage(code: String)
 
-  /// Errores tras los que seguir enviando peticiones no tiene sentido (todas fallarían igual).
-  /// Las colas de traducción se detienen al encontrarlos.
-  var isNoTranslations: Bool {
+  private var copy: (title: String, description: String) {
     switch self {
     case .noTranslations:
-      return true
-    case .creteCsvError:
-      return false
+      return ("No translations found",
+              "There are no translations in the database.")
+    case .createCsvError:
+      return ("Error creating CSV",
+              "There was an error creating the CSV file.")
+    case .writeCsvError:
+      return ("Error writing CSV",
+              "There was an error writing the CSV file.")
+    case let .fileNotFound(url):
+      return ("CSV file not found",
+              "Could not find the CSV file at \(url.path).")
+    case let .invalidLanguage(code):
+      return ("Invalid language",
+              "Unsupported target language '\(code)'.")
     }
   }
 
-  var description: String {
-    switch self {
-    case .noTranslations:
-      return "There are no translations in the database."
-    case .creteCsvError:
-      return "There was an error creating the CSV file."
-    }
-  }
-
-  var title: String {
-    switch self {
-    case .noTranslations:
-      return "No translations found"
-    case .creteCsvError:
-      return "Error creating CSV"
-    }
-  }
+  var title: String { copy.title }
+  var description: String { copy.description }
 }
+
+// MARK: - CSV Export/Import
 
 class TranslationHelper {
   private let services: TKMServices
-  private var model: TableModel?
 
   init(services: TKMServices) {
     self.services = services
   }
 
-  public func importTranslationsFromCSV() -> Int {
-    let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+  public func importTranslationsFromCSV() throws -> Int {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+
+    guard FileManager.default.fileExists(atPath: url.path) else {
+      throw TranslationHelperError.fileNotFound(url)
+    }
+
+    guard let content = readCSVFile(from: url) else {
+      throw TranslationHelperError.writeCsvError // o un caso específico de lectura si lo añades
+    }
+
+    let translations = importCSV(content: content)
     var updatedCount = 0
-    if let content = readCSVFile(from: url) {
-      let translations = importCSV(content: content)
-      for translation in translations {
-        if let targetLang = TranslationLanguage(rawValue: translation.targetLang),
-           let translationToCompare = services.localCachingClient
-           .getTranslation(subjectId: translation.subjectID, targetLang: targetLang) {
-          if translationToCompare != translation {
-            services.localCachingClient.saveTranslation(translation: translation)
-            updatedCount += 1
-          }
-        }
+    for translation in translations {
+      if try importIfChanged(translation) {
+        updatedCount += 1
       }
     }
     return updatedCount
+  }
+
+  private func importIfChanged(_ translation: TKMTranslatedSubject) throws -> Bool {
+    guard let targetLang = TranslationLanguage(rawValue: translation.targetLang) else {
+      throw TranslationHelperError.invalidLanguage(code: translation.targetLang)
+    }
+
+    guard let existingTranslation = services.localCachingClient
+      .getTranslation(subjectId: translation.subjectID,
+                      targetLang: targetLang)
+    else {
+      return false
+    }
+
+    guard existingTranslation != translation else {
+      return false
+    }
+
+    services.localCachingClient.saveTranslation(translation: translation)
+    return true
   }
 
   public func exportTranslationsToCSV() throws -> URL {
@@ -82,10 +102,19 @@ class TranslationHelper {
     guard !translations.isEmpty else {
       throw TranslationHelperError.noTranslations
     }
-    guard let csvURL = makeCSV(translations: translations, delimiter: ";", includeBOM: true) else {
-      throw TranslationHelperError.creteCsvError
+
+    let csv = buildCSV(translations: translations, delimiter: ";", includeBOM: true)
+    guard !csv.isEmpty else {
+      throw TranslationHelperError.createCsvError
     }
-    return csvURL
+
+    let url: URL = FileManager.default.temporaryDirectory.appendingPathComponent("translations.csv")
+    do {
+      try csv.write(to: url, atomically: true, encoding: .utf8)
+    } catch {
+      throw TranslationHelperError.writeCsvError
+    }
+    return url
   }
 
   /// Lee el contenido del CSV en una URL
@@ -183,8 +212,6 @@ class TranslationHelper {
     return fields
   }
 
-  // MARK: - CSV Export/Import
-
   private enum CSVCell {
     case quotedString(String?)
     case int64(Int64?)
@@ -213,9 +240,9 @@ class TranslationHelper {
     }
   }
 
-  func makeCSV(translations: [TKMTranslatedSubject],
-               delimiter: String = ",",
-               includeBOM: Bool = false) -> URL? {
+  func buildCSV(translations: [TKMTranslatedSubject],
+                delimiter: String = ",",
+                includeBOM: Bool = false) -> String {
     let headers = [
       "subject_id",
       "target_lang",
@@ -267,16 +294,6 @@ class TranslationHelper {
     let csvString = allRows.map { $0.joined(separator: delimiter) }.joined(separator: "\n")
     let finalString = includeBOM ? "\u{FEFF}" + csvString : csvString
 
-    let csv = finalString
-    let fileName = "translations.csv"
-    let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
-    do {
-      try csv.write(to: url, atomically: true, encoding: .utf8)
-      NSLog("Éxito escribiendo CSV: \(url)")
-      return url
-    } catch {
-      NSLog("Error escribiendo CSV: \(error.localizedDescription)")
-      return nil
-    }
+    return finalString
   }
 }
