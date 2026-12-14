@@ -14,8 +14,8 @@
 
 import Foundation
 import UIKit
-import WaniKaniAPI
 import UniformTypeIdentifiers
+import WaniKaniAPI
 
 class DeveloperOptionsViewController: SettingsTableViewController, TKMViewController {
   private let services: TKMServices
@@ -68,8 +68,14 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
       })
 
     model.add(BasicModelItem(style: .subtitle,
+                             title: "Clear avatar image cache",
+                             subtitle: "If your avatar isn't loading, try clearing the image cache.",
+                             accessoryType: .none) { [unowned self] in didTapClearImageCache() })
+
+    model.add(section: "Translations")
+    model.add(BasicModelItem(style: .subtitle,
                              title: "Export translations table",
-                             subtitle: "To attach to bug reports or email to the developer",
+                             subtitle: "Export translations to a CSV file to make it easier to edit and refine the translations",
                              accessoryType: .disclosureIndicator) { [unowned self] in
         didTapExportTranslationsToCSV()
       })
@@ -80,11 +86,6 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
                              accessoryType: .disclosureIndicator) { [unowned self] in
         didTapImportTranslationsFromCSV()
       })
-
-    model.add(BasicModelItem(style: .subtitle,
-                             title: "Clear avatar image cache",
-                             subtitle: "If your avatar isn't loading, try clearing the image cache.",
-                             accessoryType: .none) { [unowned self] in didTapClearImageCache() })
 
     self.model = model
     styleRows(model)
