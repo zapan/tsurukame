@@ -18,10 +18,6 @@ import WaniKaniAPI
 /// Delimiter used for every CSV read and written by `TranslationHelper`.
 private let csvDelimiter: Character = ";"
 
-/// Separator used to join `vocabularySentenceEnglish` into a single CSV cell.
-/// Backslashes and pipes inside a sentence are escaped with a backslash.
-private let sentenceSeparator = " | "
-
 enum TranslationHelperError: Error {
   case noTranslations
   case createCSVError
@@ -91,35 +87,14 @@ struct TranslationImportResult {
 
 // MARK: - CSV Export/Import
 
+/// Reads and writes translations as CSV files. The mapping between CSV columns and
+/// `TKMTranslatedSubject` fields lives in `TKMTranslatedSubject+CSV.swift`; this class handles
+/// file access, CSV tokenizing and the import/export flow.
 class TranslationHelper {
   private let services: TKMServices
 
   init(services: TKMServices) {
     self.services = services
-  }
-
-  // MARK: - Columns
-
-  /// Single source of truth for the CSV layout. The raw value is the header name and the
-  /// declaration order is the column order.
-  private enum Column: String, CaseIterable {
-    case subjectID = "subject_id"
-    case targetLang = "target_lang"
-    case originalHash = "original_hash"
-    case radicalMnemonic = "radical_mnemonic"
-    case radicalDeprecatedMnemonic = "radical_deprecated_mnemonic"
-    case kanjiMeaningMnemonic = "kanji_meaning_mnemonic"
-    case kanjiMeaningHint = "kanji_meaning_hint"
-    case kanjiReadingMnemonic = "kanji_reading_mnemonic"
-    case kanjiReadingHint = "kanji_reading_hint"
-    case vocabularyMeaningExplanation = "vocabulary_meaning_explanation"
-    case vocabularyReadingExplanation = "vocabulary_reading_explanation"
-    case vocabularySentenceEnglish = "vocabulary_sentence_english"
-    case readingMnemonicUsesEnglish = "reading_mnemonic_uses_english"
-    case readingExplanationUsesEnglish = "reading_explanation_uses_english"
-    case createdAt = "created_at"
-    case updatedAt = "updated_at"
-    case translationVersion = "translation_version"
   }
 
   // MARK: - Import
@@ -210,7 +185,7 @@ class TranslationHelper {
     guard let header = rows.first else {
       throw TranslationHelperError.emptyCSV
     }
-    guard header == Column.allCases.map(\.rawValue) else {
+    guard header == TKMTranslatedSubject.csvHeaders else {
       throw TranslationHelperError.invalidHeader
     }
 
@@ -221,9 +196,7 @@ class TranslationHelper {
 
     var parsed = ParsedCSV()
     for row in dataRows {
-      guard row.count == Column.allCases.count,
-            let translation = makeTranslation(from: row)
-      else {
+      guard let translation = TKMTranslatedSubject(csvRow: row) else {
         parsed.malformedCount += 1
         continue
       }
@@ -236,79 +209,6 @@ class TranslationHelper {
 
     NSLog("[Import] finished")
     return parsed
-  }
-
-  /// Builds a translation from a row with exactly one value per column.
-  /// - Returns: nil if a value is invalid or a required column (subject ID, target language)
-  ///   is empty.
-  private func makeTranslation(from row: [String]) -> TKMTranslatedSubject? {
-    var translation = TKMTranslatedSubject()
-    for (column, value) in zip(Column.allCases, row) {
-      guard apply(value, to: column, in: &translation) else { return nil }
-    }
-    guard translation.hasSubjectID, translation.hasTargetLang else { return nil }
-    return translation
-  }
-
-  /// Applies a CSV value to the field of the given column. Empty values leave the field unset.
-  /// - Returns: false if the value cannot be parsed for that column.
-  private func apply(_ value: String,
-                     to column: Column,
-                     in translation: inout TKMTranslatedSubject) -> Bool {
-    guard !value.isEmpty else { return true }
-    let trimmed = value.trimmingCharacters(in: .whitespaces)
-
-    switch column {
-    case .subjectID:
-      guard let number = Int64(trimmed) else { return false }
-      translation.subjectID = number
-    case .targetLang:
-      translation.targetLang = value
-    case .originalHash:
-      translation.originalHash = value
-    case .radicalMnemonic:
-      translation.radicalMnemonic = value
-    case .radicalDeprecatedMnemonic:
-      translation.radicalDeprecatedMnemonic = value
-    case .kanjiMeaningMnemonic:
-      translation.kanjiMeaningMnemonic = value
-    case .kanjiMeaningHint:
-      translation.kanjiMeaningHint = value
-    case .kanjiReadingMnemonic:
-      translation.kanjiReadingMnemonic = value
-    case .kanjiReadingHint:
-      translation.kanjiReadingHint = value
-    case .vocabularyMeaningExplanation:
-      translation.vocabularyMeaningExplanation = value
-    case .vocabularyReadingExplanation:
-      translation.vocabularyReadingExplanation = value
-    case .vocabularySentenceEnglish:
-      translation.vocabularySentenceEnglish = splitSentences(value)
-    case .readingMnemonicUsesEnglish:
-      guard let flag = parseBool(trimmed) else { return false }
-      translation.readingMnemonicUsesEnglish = flag
-    case .readingExplanationUsesEnglish:
-      guard let flag = parseBool(trimmed) else { return false }
-      translation.readingExplanationUsesEnglish = flag
-    case .createdAt:
-      guard let number = Int32(trimmed) else { return false }
-      translation.createdAt = number
-    case .updatedAt:
-      guard let number = Int32(trimmed) else { return false }
-      translation.updatedAt = number
-    case .translationVersion:
-      guard let number = Int32(trimmed) else { return false }
-      translation.translationVersion = number
-    }
-    return true
-  }
-
-  private func parseBool(_ text: String) -> Bool? {
-    switch text.lowercased() {
-    case "true": return true
-    case "false": return false
-    default: return nil
-    }
   }
 
   /// Splits the contents of a whole CSV file into rows of fields.
@@ -358,46 +258,6 @@ class TranslationHelper {
     return rows
   }
 
-  // MARK: - Sentence list encoding
-
-  private func joinSentences(_ sentences: [String]) -> String {
-    sentences
-      .map { sentence in
-        sentence
-          .replacingOccurrences(of: "\\", with: "\\\\")
-          .replacingOccurrences(of: "|", with: "\\|")
-      }
-      .joined(separator: sentenceSeparator)
-  }
-
-  private func splitSentences(_ text: String) -> [String] {
-    let chars = Array(text)
-    let separator = Array(sentenceSeparator)
-    var sentences: [String] = []
-    var current = ""
-    var index = 0
-
-    while index < chars.count {
-      let char = chars[index]
-      if char == "\\", index + 1 < chars.count,
-         chars[index + 1] == "\\" || chars[index + 1] == "|" {
-        current.append(chars[index + 1])
-        index += 2
-      } else if index + separator.count <= chars.count,
-                Array(chars[index ..< index + separator.count]) == separator {
-        sentences.append(current)
-        current = ""
-        index += separator.count
-      } else {
-        current.append(char)
-        index += 1
-      }
-    }
-
-    sentences.append(current)
-    return sentences
-  }
-
   // MARK: - Export
 
   func exportTranslationsToCSV() throws -> URL {
@@ -420,78 +280,14 @@ class TranslationHelper {
     return url
   }
 
-  private enum CSVCell {
-    case quotedString(String?)
-    case int64(Int64?)
-    case int32(Int32?)
-    case bool(Bool?)
-
-    func formatted() -> String {
-      switch self {
-      case let .quotedString(value):
-        return quoteAlways(value ?? "")
-      case let .int64(value):
-        return value.map(String.init) ?? ""
-      case let .int32(value):
-        return value.map(String.init) ?? ""
-      case let .bool(value):
-        return value.map(String.init) ?? ""
-      }
-    }
-
-    private func quoteAlways(_ text: String) -> String {
-      let escaped = text.replacingOccurrences(of: "\"", with: "\"\"")
-      return "\"\(escaped)\""
-    }
-  }
-
-  private func cell(for column: Column, in item: TKMTranslatedSubject) -> CSVCell {
-    switch column {
-    case .subjectID:
-      return .int64(item.hasSubjectID ? item.subjectID : nil)
-    case .targetLang:
-      return .quotedString(item.hasTargetLang ? item.targetLang : nil)
-    case .originalHash:
-      return .quotedString(item.hasOriginalHash ? item.originalHash : nil)
-    case .radicalMnemonic:
-      return .quotedString(item.hasRadicalMnemonic ? item.radicalMnemonic : nil)
-    case .radicalDeprecatedMnemonic:
-      return .quotedString(item.hasRadicalDeprecatedMnemonic ? item.radicalDeprecatedMnemonic : nil)
-    case .kanjiMeaningMnemonic:
-      return .quotedString(item.hasKanjiMeaningMnemonic ? item.kanjiMeaningMnemonic : nil)
-    case .kanjiMeaningHint:
-      return .quotedString(item.hasKanjiMeaningHint ? item.kanjiMeaningHint : nil)
-    case .kanjiReadingMnemonic:
-      return .quotedString(item.hasKanjiReadingMnemonic ? item.kanjiReadingMnemonic : nil)
-    case .kanjiReadingHint:
-      return .quotedString(item.hasKanjiReadingHint ? item.kanjiReadingHint : nil)
-    case .vocabularyMeaningExplanation:
-      return .quotedString(item.hasVocabularyMeaningExplanation
-        ? item.vocabularyMeaningExplanation : nil)
-    case .vocabularyReadingExplanation:
-      return .quotedString(item.hasVocabularyReadingExplanation
-        ? item.vocabularyReadingExplanation : nil)
-    case .vocabularySentenceEnglish:
-      return .quotedString(joinSentences(item.vocabularySentenceEnglish))
-    case .readingMnemonicUsesEnglish:
-      return .bool(item.hasReadingMnemonicUsesEnglish ? item.readingMnemonicUsesEnglish : nil)
-    case .readingExplanationUsesEnglish:
-      return .bool(item.hasReadingExplanationUsesEnglish ? item.readingExplanationUsesEnglish : nil)
-    case .createdAt:
-      return .int32(item.hasCreatedAt ? item.createdAt : nil)
-    case .updatedAt:
-      return .int32(item.hasUpdatedAt ? item.updatedAt : nil)
-    case .translationVersion:
-      return .int32(item.hasTranslationVersion ? item.translationVersion : nil)
-    }
-  }
-
   /// Builds the CSV text: quoted header row followed by one row per translation, prefixed
   /// with a UTF-8 BOM so spreadsheet applications detect the encoding.
   private func buildCSV(translations: [TKMTranslatedSubject]) -> String {
-    let headerRow = Column.allCases.map { CSVCell.quotedString($0.rawValue).formatted() }
+    let headerRow = TKMTranslatedSubject.csvHeaders.map {
+      TKMTranslatedSubject.CSVCell.quotedString($0).formatted()
+    }
     let dataRows = translations.map { item in
-      Column.allCases.map { cell(for: $0, in: item).formatted() }
+      item.csvCells().map { $0.formatted() }
     }
 
     let csv = ([headerRow] + dataRows)
