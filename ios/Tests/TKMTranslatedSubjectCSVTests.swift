@@ -12,10 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import WaniKaniAPI
 import XCTest
-
-// Replace "Tsurukame" with the name of the module that contains TKMTranslatedSubject+CSV.swift.
-@testable import Tsurukame
 
 final class TKMTranslatedSubjectCSVTests: XCTestCase {
   // MARK: - Proto / CSV layout
