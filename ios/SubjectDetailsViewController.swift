@@ -15,7 +15,8 @@
 import Foundation
 import WaniKaniAPI
 
-class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewController {
+class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewController,
+  UIContextMenuInteractionDelegate {
   private var services: TKMServices!
   private var showHints: Bool!
   private var hideBackButton: Bool!
@@ -96,6 +97,7 @@ class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewCo
     hero.layer.cornerCurve = .continuous
     hero.layer.maskedCorners = [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
     hero.clipsToBounds = true
+    hero.addInteraction(UIContextMenuInteraction(delegate: self))
     let waves = WavesView()
     waves.waveColor = UIColor.white.withAlphaComponent(0.08)
     // A faint dark fill between the lines, like the mocks.
@@ -103,21 +105,21 @@ class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewCo
     waves.radius = 36
     waves.isHidden = !Settings.showWavesBackground
 
-    // Subjects keep the app's Japanese font. Unlike the review screen this isn't scaled up on iPad,
-    // so the details below still fit on screen.
+    // Subjects keep the app's Japanese font at a compact size on all devices so the details
+    // below fit on screen with minimal scrolling.
     let fontScale = CGFloat(Settings.fontSize)
-    let titleSize = (isFullScreen ? 48 : 60) * fontScale
+    let titleSize = 48 * fontScale
     subjectTitle.font = UIFont(name: TKMStyle.japaneseFontName, size: titleSize)
     subjectTitle.attributedText = japaneseText(subject, imageSize: titleSize * 0.85)
     subjectTitle.adjustsFontSizeToFitWidth = true
     subjectTitle.minimumScaleFactor = 0.4
     for constraint in subjectTitle.constraints where constraint.firstAttribute == .height {
-      constraint.constant = (isFullScreen ? 90 : 120) * fontScale
+      constraint.constant = 76 * fontScale
     }
 
     let meaning = UILabel()
     meaning.text = subject.primaryMeaning
-    meaning.font = UIFont.systemFont(ofSize: 22, weight: .heavy)
+    meaning.font = UIFont.systemFont(ofSize: 20, weight: .heavy)
     meaning.textColor = .white
     meaning.textAlignment = .center
     meaning.numberOfLines = 2
@@ -138,7 +140,7 @@ class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewCo
     let info = UIStackView(arrangedSubviews: [meaning, chips])
     info.axis = .vertical
     info.alignment = .center
-    info.spacing = 12
+    info.spacing = 8
 
     styleRoundBackButton(backButton, in: view)
 
@@ -159,13 +161,12 @@ class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewCo
       hero.topAnchor.constraint(equalTo: view.topAnchor),
       hero.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       hero.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      hero.bottomAnchor.constraint(equalTo: info.bottomAnchor,
-                                   constant: isFullScreen ? 16 : 28),
+      hero.bottomAnchor.constraint(equalTo: info.bottomAnchor, constant: 16),
       waves.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
       waves.trailingAnchor.constraint(equalTo: hero.trailingAnchor),
       waves.bottomAnchor.constraint(equalTo: hero.bottomAnchor),
       waves.heightAnchor.constraint(equalToConstant: 110),
-      info.topAnchor.constraint(equalTo: subjectTitle.bottomAnchor, constant: 4),
+      info.topAnchor.constraint(equalTo: subjectTitle.bottomAnchor, constant: 2),
       info.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
       info.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
       subjectDetailsView.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: 4),
@@ -240,8 +241,39 @@ class SubjectDetailsViewController: UIViewController, SubjectDelegate, TKMViewCo
                                    modifierFlags: [],
                                    action: #selector(backButtonPressed),
                                    discoverabilityTitle: "Back"))
+      commands.append(UIKeyCommand(input: UIKeyCommand.inputEscape,
+                                   modifierFlags: [],
+                                   action: #selector(handleEscape),
+                                   discoverabilityTitle: "Back"))
     }
     return commands
+  }
+
+  @objc private func handleEscape() {
+    if hasEditingFirstResponder(in: subjectDetailsView) {
+      view.endEditing(true)
+    } else {
+      backButtonPressed(sender: self)
+    }
+  }
+
+  private func hasEditingFirstResponder(in root: UIView) -> Bool {
+    if root.isFirstResponder, root is UITextInput {
+      return true
+    }
+    for subview in root.subviews where hasEditingFirstResponder(in: subview) {
+      return true
+    }
+    return false
+  }
+
+  // MARK: - UIContextMenuInteractionDelegate
+
+  func contextMenuInteraction(_: UIContextMenuInteraction,
+                              configurationForMenuAtLocation _: CGPoint)
+    -> UIContextMenuConfiguration? {
+    guard let subject = subject else { return nil }
+    return SubjectCatalogueHelpers.contextMenuConfiguration(for: subject)
   }
 
   @objc func showAllInformation() {
@@ -266,6 +298,7 @@ func styleRoundBackButton(_ button: UIButton, in view: UIView) {
   button.setTitle(nil, for: .normal)
   button.setImage(nil, for: .normal)
   button.configuration = config
+  button.isPointerInteractionEnabled = true
   button.accessibilityLabel = "Back"
 
   // A 44pt circle, inset from the edge like the other round buttons.

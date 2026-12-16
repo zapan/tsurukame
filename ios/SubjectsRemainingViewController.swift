@@ -16,7 +16,7 @@ import Foundation
 import WaniKaniAPI
 
 class SubjectsRemainingViewController: UITableViewController, SubjectDelegate,
-  TKMViewController {
+  TKMViewController, UIPointerInteractionDelegate {
   var services: TKMServices!
   var model: TableModel?
   private var level: Int = 0
@@ -50,21 +50,26 @@ class SubjectsRemainingViewController: UITableViewController, SubjectDelegate,
       if !Settings.showPreviousLevelGraph, subject.subjectType == .vocabulary {
         continue
       }
-      let item = SubjectListItem(subject: subject, assignment: assignment, delegate: self)
+      let item = SubjectListItem(subject: subject, assignment: assignment, delegate: self,
+                                 dateProvider: services.dateProvider)
       item.detail = .remaining
       items[subject.subjectType, default: []].append(item)
     }
 
     // Whatever can be done now comes first: reviews, then lessons, then the rest from the highest
     // SRS stage down, with locked subjects last.
+    let now = services.dateProvider.now
+    let calendar = services.dateProvider.calendar
     func order(_ a: TKMAssignment) -> Int {
       if a.isLocked { return 1000 }
-      if a.isReviewStage, let date = a.reviewDate, date <= Date() { return -2 }
+      if a.isReviewStage, let date = a.reviewDate(now: now, calendar: calendar), date <= now {
+        return -2
+      }
       if a.isLessonStage { return -1 }
       return 100 - a.srsStage.rawValue
     }
 
-    let model = MutableTableModel(tableView: tableView)
+    let model = MutableTableModel(tableView: tableView, delegate: self)
     let types: [(TKMSubject.TypeEnum, String)] =
       [(.radical, "Radicals"), (.kanji, "Kanji"), (.vocabulary, "Vocabulary")]
     for (type, name) in types {
@@ -103,6 +108,38 @@ class SubjectsRemainingViewController: UITableViewController, SubjectDelegate,
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     navigationController?.isNavigationBarHidden = false
+  }
+
+  // MARK: - UITableViewDelegate
+
+  override func tableView(_: UITableView,
+                          contextMenuConfigurationForRowAt indexPath: IndexPath,
+                          point _: CGPoint) -> UIContextMenuConfiguration? {
+    guard let model = model else { return nil }
+    let modelPath = model.viewIndexPathToModelIndexPath(indexPath)
+    guard let item = model.item(inSection: modelPath.section, atRow: modelPath.row)
+      as? SubjectListItem else {
+      return nil
+    }
+    return SubjectCatalogueHelpers.contextMenuConfiguration(for: item.subject) { [weak self] in
+      self?.didTapSubject(item.subject)
+    }
+  }
+
+  override func tableView(_: UITableView, willDisplay cell: UITableViewCell,
+                          forRowAt _: IndexPath) {
+    if !cell.interactions.contains(where: { $0 is UIPointerInteraction }) {
+      cell.addInteraction(UIPointerInteraction(delegate: self))
+    }
+  }
+
+  func pointerInteraction(_ interaction: UIPointerInteraction,
+                          styleFor _: UIPointerRegion) -> UIPointerStyle? {
+    guard let view = interaction.view else { return nil }
+    return UIPointerStyle(effect: .hover(UITargetedPreview(view: view),
+                                         preferredTintMode: .overlay,
+                                         prefersShadow: false,
+                                         prefersScaledContent: false))
   }
 
   // MARK: - SubjectDelegate
