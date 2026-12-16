@@ -306,7 +306,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				0895F62F77EC4B7C9C7F5AFF /* ReviewLiveActivity.appex in Embed Review Live Activity */,
 			);
 			name = "Embed Review Live Activity";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -317,7 +316,6 @@
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				C90846C8237F1C790068A272 /* Tsurukame Complication.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1084,8 +1082,6 @@
 			);
 			dependencies = (
 				63EF56FD26060BE50038551A /* PBXTargetDependency */,
-				C90846C7237F1C790068A272 /* PBXTargetDependency */,
-				ED13E0D8575345BFAE32F0AB /* PBXTargetDependency */,
 			);
 			name = Tsurukame;
 			packageProductDependencies = (
