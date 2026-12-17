@@ -394,6 +394,7 @@ class SettingsSplitViewController: UISplitViewController, UISplitViewControllerD
     categoriesVC.setup(services: services)
 
     let initialDetail = StoryboardScene.AppSettings.initialScene.instantiate()
+    initialDetail.setup(services: services)
     detailNavController = UINavigationController(rootViewController: initialDetail)
 
     super.init(style: .doubleColumn)

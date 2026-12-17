@@ -109,9 +109,9 @@ class SettingsViewController: SettingsTableViewController, TKMViewController {
                                        isSelected: showSelection && selectedCategory ==
                                          .appearance) {
           [unowned self] in
-          self.selectSidebarCategory(.appearance,
-                                     detailVC: StoryboardScene.AppSettings.initialScene
-                                       .instantiate())
+          let vc = StoryboardScene.AppSettings.initialScene.instantiate()
+          vc.setup(services: self.services)
+          self.selectSidebarCategory(.appearance, detailVC: vc)
         })
       model.add(SettingsSidebarRowItem(title: "Lessons",
                                        systemImage: "book",
