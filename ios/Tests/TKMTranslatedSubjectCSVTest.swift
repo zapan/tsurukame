@@ -81,11 +81,22 @@ final class TKMTranslatedSubjectCSVTest: XCTestCase {
   /// Field names declared in `message TranslatedSubject` of translations.proto.
   /// Only handles plain `[optional|repeated] type name = number;` declarations.
   private func protoFieldNames() throws -> [String] {
-    let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "translations",
-                                                       withExtension: "proto"),
-                            "translations.proto is not in the test bundle. Add it to the test target " +
-                              "(File inspector > Target Membership).")
-    let source = try String(contentsOf: url, encoding: .utf8)
+    // translations.proto is not part of any Xcode target: it is read straight from the repo.
+    // This file is <repo>/ios/Tests/<this file>, and the proto is <repo>/proto/translations.proto.
+    let repoRoot = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent() // Tests
+      .deletingLastPathComponent() // ios
+      .deletingLastPathComponent() // repo root
+    let url = repoRoot.appendingPathComponent("proto/translations.proto")
+
+    let source: String
+    do {
+      source = try String(contentsOf: url, encoding: .utf8)
+    } catch {
+      // A sandboxed test host (e.g. "My Mac (Designed for iPad)") may not be allowed to read
+      // the repo folder. Run the tests on an iOS Simulator to execute this check.
+      throw XCTSkip("Cannot read \(url.path): \(error.localizedDescription)")
+    }
 
     // Drop line comments, which mention field names in prose.
     let withoutComments = source

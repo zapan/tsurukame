@@ -3,11 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		F5059A5230D3E593005C3CCC /* translations.proto in Resources */ = {isa = PBXBuildFile; fileRef = F5059A5130D3E593005C3CCC /* translations.proto */; };
  		F54B6C963046E12E00E59C71 /* TranslationLevelSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */; };
  		F5FBB34F3042E5AB0006D66C /* LocalCachingClient+Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */; };
  		F5FBB3503042E5AB0006D66C /* TranslationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */; };
@@ -323,7 +322,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		F5059A5130D3E593005C3CCC /* translations.proto */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.protobuf; name = translations.proto; path = ../proto/translations.proto; sourceTree = "<group>"; };
  		F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLevelSelectorViewController.swift; sourceTree = "<group>"; };
  		F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalCachingClient+Translations.swift"; sourceTree = "<group>"; };
  		F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettingsViewController.swift; sourceTree = "<group>"; };
@@ -575,27 +573,18 @@
 		FC80AAF9736A570E3C4CC09E /* Pods_Tsurukame.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tsurukame.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"TKMTranslatedSubject+CSV.swift",
-			);
-			target = 63E9A8E121199C8500418CE1 /* Tests */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		F579789330C5868D003F4627 /* Translations */ = {
-            isa = PBXFileSystemSynchronizedRootGroup;
-            exceptions = (
-                F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-            );
-            explicitFileTypes = {};
-            explicitFolders = ();
-            path = Translations;
-            sourceTree = "<group>";
-        };
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Translations;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -746,7 +735,6 @@
 		630FD60A1FC45BDF00D21C1F = {
 			isa = PBXGroup;
 			children = (
-				F5059A5130D3E593005C3CCC /* translations.proto */,
 				F579789330C5868D003F4627 /* Translations */,
 				F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */,
 				F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */,
@@ -1424,7 +1412,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F5059A5230D3E593005C3CCC /* translations.proto in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
