@@ -15,7 +15,7 @@
 import WaniKaniAPI
 import XCTest
 
-final class TKMTranslatedSubjectCSVTests: XCTestCase {
+final class TKMTranslatedSubjectCSVTest: XCTestCase {
   // MARK: - Proto / CSV layout
 
   /// Fails when a field is added to or removed from translations.proto without updating
