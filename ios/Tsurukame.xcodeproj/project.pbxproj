@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+ 		F54B6C963046E12E00E59C71 /* TranslationLevelSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */; };
+ 		F5FBB34F3042E5AB0006D66C /* LocalCachingClient+Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */; };
+ 		F5FBB3503042E5AB0006D66C /* TranslationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */; };
 		0A943349E17FA7889EFEE41F /* Pods_Tsurukame.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC80AAF9736A570E3C4CC09E /* Pods_Tsurukame.framework */; };
 		15843C9BAA4D46508AC534E3 /* ReviewLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7BE7127395450EA14A274A /* ReviewLiveActivityWidget.swift */; };
 		1C1A27E594D03064CFACBADB /* FeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639CE0BC2CF0ABCE00902668 /* FeatureFlags.swift */; };
@@ -241,10 +244,7 @@
 		F54AC7323084C43300AACDF1 /* LevelChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC72F3084C43300AACDF1 /* LevelChipView.swift */; };
 		F54AC7333084C43300AACDF1 /* SubjectTypeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */; };
 		F54AC7343084C43300AACDF1 /* LevelRangeChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7303084C43300AACDF1 /* LevelRangeChipView.swift */; };
-		F54B6C963046E12E00E59C71 /* TranslationLevelSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */; };
 		F5B110B230B596DB00F26277 /* RadicalMnemonicModelItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B110B130B596DB00F26277 /* RadicalMnemonicModelItem.swift */; };
-		F5FBB34F3042E5AB0006D66C /* LocalCachingClient+Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */; };
-		F5FBB3503042E5AB0006D66C /* TranslationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */; };
 		FBE186E80A1B43C88C110F1C /* ReviewLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440B4578A77F46F3A062857C /* ReviewLiveActivityAttributes.swift */; };
 /* End PBXBuildFile section */
 
@@ -321,6 +321,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+ 		F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLevelSelectorViewController.swift; sourceTree = "<group>"; };
+ 		F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalCachingClient+Translations.swift"; sourceTree = "<group>"; };
+ 		F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettingsViewController.swift; sourceTree = "<group>"; };
 		10E5709643045C62AD6AC427 /* Pods_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		116070EC9485A78089387729 /* Pods-FontScreenshotterUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FontScreenshotterUITests.debug.xcconfig"; path = "Target Support Files/Pods-FontScreenshotterUITests/Pods-FontScreenshotterUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		1BBBD142815F6A55FA9D2C21 /* libPods-Tsurukame Complication Extension.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Tsurukame Complication Extension.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -563,10 +566,7 @@
 		F54AC72F3084C43300AACDF1 /* LevelChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelChipView.swift; sourceTree = "<group>"; };
 		F54AC7303084C43300AACDF1 /* LevelRangeChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelRangeChipView.swift; sourceTree = "<group>"; };
 		F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectTypeCardView.swift; sourceTree = "<group>"; };
-		F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLevelSelectorViewController.swift; sourceTree = "<group>"; };
 		F5B110B130B596DB00F26277 /* RadicalMnemonicModelItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadicalMnemonicModelItem.swift; sourceTree = "<group>"; };
-		F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalCachingClient+Translations.swift"; sourceTree = "<group>"; };
-		F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettingsViewController.swift; sourceTree = "<group>"; };
 		F9C48CF5ADDC56D1A96EDE8C /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		FC80AAF9736A570E3C4CC09E /* Pods_Tsurukame.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tsurukame.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
