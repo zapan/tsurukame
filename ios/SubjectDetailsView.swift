@@ -965,38 +965,45 @@ class SubjectDetailsView: UITableView, SubjectChipDelegate {
   private func convertWebMarkTagsToAPITags(_ text: String) -> String {
     var result = text
 
-    // Pattern to match <mark title="..." class="...">text</mark>
-    let pattern = #"<mark\s+title="([^"]+)"[^>]*>([^<]+)</mark>"#
+    // Matches <mark ...>text</mark> with either title="..." or class="...-highlight" (in any order)
+    let pattern =
+      #"<mark\b[^>]*(?:title="(?<title>[^"]+)"|class="[^"\s]*?(?<cls>[a-zA-Z0-9_-]+?)-highlight(?:\s|"))[^>]*>(?<content>[^<]+)</mark>"#
 
     guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
       return result
     }
 
-    let range = NSRange(result.startIndex..., in: result)
+    let nsString = result as NSString
+    let range = NSRange(location: 0, length: nsString.length)
     let matches = regex.matches(in: result, options: [], range: range)
 
     // Process in reverse order to not affect indices
     for match in matches.reversed() {
-      guard let titleRange = Range(match.range(at: 1), in: result),
-            let contentRange = Range(match.range(at: 2), in: result),
-            let fullRange = Range(match.range, in: result) else {
+      let titleRange = match.range(withName: "title")
+      let clsRange = match.range(withName: "cls")
+      let contentRange = match.range(withName: "content")
+
+      guard contentRange.location != NSNotFound,
+            let fullRange = Range(match.range, in: result),
+            let contentSwiftRange = Range(contentRange, in: result) else {
         continue
       }
 
-      let title = String(result[titleRange])
-      let content = String(result[contentRange])
+      let rawType: String
+      if titleRange.location != NSNotFound, let r = Range(titleRange, in: result) {
+        rawType = String(result[r])
+      } else if clsRange.location != NSNotFound, let r = Range(clsRange, in: result) {
+        rawType = String(result[r])
+      } else {
+        rawType = ""
+      }
 
-      // Map title to tag name
+      let content = String(result[contentSwiftRange])
+      // Map title or class prefix to tag name
       let tagName: String
-      switch title.lowercased() {
-      case "reading":
-        tagName = "reading"
-      case "kanji":
-        tagName = "kanji"
-      case "radical":
-        tagName = "radical"
-      case "vocabulary":
-        tagName = "vocabulary"
+      switch rawType.lowercased() {
+      case "reading", "kanji", "radical", "vocabulary":
+        tagName = rawType.lowercased()
       default:
         tagName = "b" // fallback to bold for unknown types
       }
