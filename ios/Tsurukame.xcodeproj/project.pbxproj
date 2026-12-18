@@ -242,6 +242,7 @@
 		EC6A5487F6875EC64C63B6B2 /* Pods_FontScreenshotter_FontScreenshotterUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 404461BC39B4A19B128F9E69 /* Pods_FontScreenshotter_FontScreenshotterUITests.framework */; };
 		F472FEF47C88DAECCBC93B48 /* HankoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03F2B2960505C9046CF238A /* HankoView.swift */; };
 		F50EB79530BA1EE600B02CA0 /* RadicalMnemonicImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50EB79430BA1EE600B02CA0 /* RadicalMnemonicImages.swift */; };
+		F51BF63230D5D83B00C4538F /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = F51BF63130D5D83B00C4538F /* ZIPFoundation */; };
 		F54AC7323084C43300AACDF1 /* LevelChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC72F3084C43300AACDF1 /* LevelChipView.swift */; };
 		F54AC7333084C43300AACDF1 /* SubjectTypeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */; };
 		F54AC7343084C43300AACDF1 /* LevelRangeChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7303084C43300AACDF1 /* LevelRangeChipView.swift */; };
@@ -584,18 +585,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		F579789330C5868D003F4627 /* Translations */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-                F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
-			);
-			explicitFileTypes = {
-			};
-			explicitFolders = (
-			);
-			path = Translations;
-			sourceTree = "<group>";
-		};
+		F579789330C5868D003F4627 /* Translations */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Translations; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -612,6 +602,7 @@
 				480B243123D6830300FC2A82 /* Rexy in Frameworks */,
 				637CA18725D7F5A10082580E /* SwiftProtobuf in Frameworks */,
 				0A943349E17FA7889EFEE41F /* Pods_Tsurukame.framework in Frameworks */,
+				F51BF63230D5D83B00C4538F /* ZIPFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1116,6 +1107,7 @@
 				63EF56DD26060B980038551A /* WaniKaniAPI */,
 				63A702142C2920D500AB0504 /* WaniKaniAPI */,
 				6324AE402F9DCEAD0089066C /* SVGKit */,
+				F51BF63130D5D83B00C4538F /* ZIPFoundation */,
 			);
 			productName = wk;
 			productReference = 6319C9B520441DE200C31F87 /* Tsurukame.app */;
@@ -1333,6 +1325,7 @@
 				63A702132C2920D500AB0504 /* XCLocalSwiftPackageReference "WaniKaniAPI" */,
 				6324AE3F2F9DCEAD0089066C /* XCRemoteSwiftPackageReference "SVGKit" */,
 				B15A00802F00000100000001 /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				F51BF63030D5D83B00C4538F /* XCRemoteSwiftPackageReference "ZIPFoundation" */,
 			);
 			productRefGroup = 630FD60A1FC45BDF00D21C1F;
 			projectDirPath = "";
@@ -2746,6 +2739,14 @@
 				version = 1.18.9;
 			};
 		};
+		F51BF63030D5D83B00C4538F /* XCRemoteSwiftPackageReference "ZIPFoundation" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/weichsel/ZIPFoundation.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.9.21;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -2794,6 +2795,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 637CA18525D7F5A10082580E /* XCRemoteSwiftPackageReference "swift-protobuf" */;
 			productName = SwiftProtobuf;
+		};
+		F51BF63130D5D83B00C4538F /* ZIPFoundation */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F51BF63030D5D83B00C4538F /* XCRemoteSwiftPackageReference "ZIPFoundation" */;
+			productName = ZIPFoundation;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

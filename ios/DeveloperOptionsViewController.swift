@@ -131,6 +131,8 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
       presentActivityController(activityItems: [csv])
     } catch let error as TranslationHelperError {
       presentAlert(title: error.title, message: error.description)
+    } catch let error as CSVZipError {
+      presentAlert(title: "Zip error", message: error.errorDescription)
     } catch {
       NSLog("didTapExportTranslationsToCsv unknow error!")
       presentAlert(title: "Export translations failed", message: error.localizedDescription)
@@ -140,10 +142,12 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
   private func didTapImportTranslationsFromCSV() {
     let picker: UIDocumentPickerViewController
     if #available(iOS 14.0, *) {
-      picker = UIDocumentPickerViewController(forOpeningContentTypes: [.commaSeparatedText])
+      picker = UIDocumentPickerViewController(forOpeningContentTypes: [.commaSeparatedText, .zip])
     } else {
-      picker = UIDocumentPickerViewController(documentTypes: ["public.comma-separated-values-text"],
-                                              in: .import)
+      picker =
+        UIDocumentPickerViewController(documentTypes: ["public.comma-separated-values-text",
+                                                       "public.zip-archive"],
+                                       in: .import)
     }
     picker.delegate = self
     picker.allowsMultipleSelection = false

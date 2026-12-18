@@ -14,6 +14,101 @@
 
 import Foundation
 import WaniKaniAPI
+import ZIPFoundation
+
+enum ExportFormat {
+  case csv
+  case zip
+}
+
+enum CSVZipError: LocalizedError {
+  case csvNotFoundInArchive
+  case multipleCSVsFound([URL])
+
+  var errorDescription: String {
+    switch self {
+    case .csvNotFoundInArchive:
+      return "No .csv files were found in the ZIP file."
+    case let .multipleCSVsFound(urls):
+      return "Multiple CSV files were found in the ZIP file (\(urls.count)). Please select one explicitly."
+    }
+  }
+}
+
+struct CSVZipService {
+  private let fileManager = FileManager.default
+
+  func export(csvURL: URL, format: ExportFormat) throws -> URL {
+    let workDir = fileManager.temporaryDirectory
+      .appendingPathComponent("csv-export-\(UUID().uuidString)", isDirectory: true)
+    try fileManager.createDirectory(at: workDir, withIntermediateDirectories: true)
+
+    switch format {
+    case .csv:
+      return csvURL
+    case .zip:
+      let zipURL = workDir
+        .appendingPathComponent(csvURL.deletingPathExtension().lastPathComponent + ".zip")
+      try fileManager.zipItem(at: csvURL, to: zipURL, shouldKeepParent: false,
+                              compressionMethod: .deflate)
+      return zipURL
+    }
+  }
+
+  func importFile(at sourceURL: URL) throws -> URL {
+    let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+    defer {
+      if didStartAccess { sourceURL.stopAccessingSecurityScopedResource() }
+    }
+
+    let isZip = sourceURL.pathExtension.lowercased() == "zip"
+      ||
+      (try? sourceURL.resourceValues(forKeys: [.contentTypeKey]).contentType?
+        .conforms(to: .zip)) ==
+      true
+
+    guard isZip else {
+      return sourceURL
+    }
+
+    let extractDir = fileManager.temporaryDirectory
+      .appendingPathComponent("csv-import-\(UUID().uuidString)", isDirectory: true)
+    try fileManager.createDirectory(at: extractDir, withIntermediateDirectories: true)
+    defer { try? fileManager.removeItem(at: extractDir) }
+
+    try fileManager.unzipItem(at: sourceURL, to: extractDir)
+
+    let csvFiles = try findCSVFiles(in: extractDir)
+    guard let targetCSV = csvFiles.first else {
+      throw CSVZipError.csvNotFoundInArchive
+    }
+    if csvFiles.count > 1 {
+      throw CSVZipError.multipleCSVsFound(csvFiles)
+    }
+
+    // Sacamos el CSV de `extractDir` antes de que el defer borre la carpeta
+    let outputURL = fileManager.temporaryDirectory
+      .appendingPathComponent("csv-extracted-\(UUID().uuidString)-\(targetCSV.lastPathComponent)")
+    try fileManager.copyItem(at: targetCSV, to: outputURL)
+
+    return outputURL
+  }
+
+  private func findCSVFiles(in directory: URL) throws -> [URL] {
+    guard let enumerator = fileManager.enumerator(at: directory,
+                                                  includingPropertiesForKeys: [.isRegularFileKey],
+                                                  options: [.skipsHiddenFiles]) else { return [] }
+
+    var results: [URL] = []
+    for case let fileURL as URL in enumerator {
+      let values = try fileURL.resourceValues(forKeys: [.isRegularFileKey])
+      if values.isRegularFile == true, fileURL.pathExtension.lowercased() == "csv" {
+        results.append(fileURL)
+      }
+    }
+    return results
+  }
+}
 
 /// Delimiter used for every CSV read and written by `TranslationHelper`.
 private let csvDelimiter: Character = ";"
@@ -107,7 +202,8 @@ class TranslationHelper {
 //      throw TranslationHelperError.fileNotFound(url)
 //    }
 
-    let content = try readCSVFile(from: url)
+    let csvURL = try CSVZipService().importFile(at: url)
+    let content = try readCSVFile(from: csvURL)
 
     // Every row is parsed and validated before anything is saved, so a file-level error
     // (invalid header, unsupported language) never leaves the database partially updated.
@@ -271,13 +367,19 @@ class TranslationHelper {
       throw TranslationHelperError.createCSVError
     }
 
-    let url = LocalCachingClient.translationsCsv()
+    let csvURL = LocalCachingClient.translationsCsv()
     do {
-      try csv.write(to: url, atomically: true, encoding: .utf8)
+      try csv.write(to: csvURL, atomically: true, encoding: .utf8)
     } catch {
       throw TranslationHelperError.writeCSVError
     }
-    return url
+
+    do {
+      return try CSVZipService().export(csvURL: csvURL, format: .zip)
+    } catch {
+      NSLog("exportTranslationsToCSV ZIP Error \(error), fallback to CSV \(csvURL)")
+    }
+    return csvURL
   }
 
   /// Builds the CSV text: quoted header row followed by one row per translation, prefixed
