@@ -192,17 +192,53 @@ class TranslationHelper {
     self.services = services
   }
 
+  func copyToTemporaryDirectory(sourceURL: URL) throws -> URL {
+    let didStartAccess = sourceURL.startAccessingSecurityScopedResource()
+    defer {
+      if didStartAccess {
+        sourceURL.stopAccessingSecurityScopedResource()
+      }
+    }
+
+    let fileManager = FileManager.default
+    let tempURL = fileManager.temporaryDirectory
+      .appendingPathComponent("\(UUID().uuidString)-\(sourceURL.lastPathComponent)")
+
+    var coordinatorError: NSError?
+    var copyError: Error?
+
+    let coordinator = NSFileCoordinator(filePresenter: nil)
+    coordinator.coordinate(readingItemAt: sourceURL, options: .withoutChanges,
+                           error: &coordinatorError) { coordinatedURL in
+      do {
+        if fileManager.fileExists(atPath: tempURL.path) {
+          try fileManager.removeItem(at: tempURL)
+        }
+        try fileManager.copyItem(at: coordinatedURL, to: tempURL)
+      } catch {
+        copyError = error
+      }
+    }
+
+    if let coordinatorError { throw coordinatorError }
+    if let copyError { throw copyError }
+
+    return tempURL
+  }
+
   // MARK: - Import
 
-  func importTranslationsFromCSV(url: URL) throws -> TranslationImportResult {
-    NSLog("importTranslationsFromCSV \(url)")
+  func importTranslationsFromCSV(sourceURL: URL) throws -> TranslationImportResult {
+    NSLog("importTranslationsFromCSV \(sourceURL.path)")
+    let tempURL = try copyToTemporaryDirectory(sourceURL: sourceURL)
+    defer { try? FileManager.default.removeItem(at: tempURL) }
 
-    // He comentado esto porque en iPhone no funciona :(
-//    guard FileManager.default.fileExists(atPath: url.path) else {
-//      throw TranslationHelperError.fileNotFound(url)
-//    }
+    NSLog("importTranslationsFromCSV \(tempURL.path)")
+    guard FileManager.default.fileExists(atPath: tempURL.path) else {
+      throw TranslationHelperError.fileNotFound(tempURL)
+    }
 
-    let csvURL = try CSVZipService().importFile(at: url)
+    let csvURL = try CSVZipService().importFile(at: tempURL)
     let content = try readCSVFile(from: csvURL)
 
     // Every row is parsed and validated before anything is saved, so a file-level error
@@ -219,6 +255,7 @@ class TranslationHelper {
                         targetLang: language)
       else {
         result.missing += 1
+        changed.append(translation)
         continue
       }
 

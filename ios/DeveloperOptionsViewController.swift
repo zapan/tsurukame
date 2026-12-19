@@ -173,7 +173,7 @@ class DeveloperOptionsViewController: SettingsTableViewController, TKMViewContro
       let result: (title: String, message: String)
       do {
         let importResult = try TranslationHelper(services: self.services)
-          .importTranslationsFromCSV(url: url)
+          .importTranslationsFromCSV(sourceURL: url)
         result = ("Import translations finished", importResult.summary)
       } catch let error as TranslationHelperError {
         result = (error.title, error.description)
