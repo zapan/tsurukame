@@ -26,10 +26,10 @@ private final class DummyReviewDelegate: NSObject, ReviewViewControllerDelegate 
 }
 
 final class SessionAndSettingsSnapshotTests: SnapshotTestCase {
-  func testReviewQuestion() {
+  private func makeReviewQuestionController(delegate: DummyReviewDelegate)
+    -> ReviewViewController {
     Settings.groupMeaningReading = true
     Settings.meaningFirst = true
-    let delegate = DummyReviewDelegate()
     let items = [makeFixtureReviewItems()[0]]
     let vc = StoryboardScene.Review.initialScene.instantiate()
     vc.setup(services: services,
@@ -37,7 +37,37 @@ final class SessionAndSettingsSnapshotTests: SnapshotTestCase {
              showMenuButton: true,
              showSubjectHistory: false,
              delegate: delegate)
-    verifySnapshot(of: wrapInNavigationController(vc), named: "light", style: .light)
+    return vc
+  }
+
+  func testReviewQuestion() {
+    let delegate = DummyReviewDelegate()
+    withExtendedLifetime(delegate) {
+      let vc = makeReviewQuestionController(delegate: delegate)
+      verifySnapshot(of: wrapInNavigationController(vc), named: "light", style: .light)
+    }
+  }
+
+  func testReviewWrongAnswer() {
+    Settings.showAnswerImmediately = true
+    let delegate = DummyReviewDelegate()
+
+    withExtendedLifetime(delegate) {
+      let vc = makeReviewQuestionController(delegate: delegate)
+      let nav = wrapInNavigationController(vc)
+      let defaultConfig = defaultViewImageConfig(style: .light)
+      let window = UIWindow(frame: CGRect(origin: .zero,
+                                          size: defaultConfig.size ?? UIScreen.main.bounds.size))
+      window.rootViewController = nav
+      window.makeKeyAndVisible()
+      nav.view.layoutIfNeeded()
+      vc.submitAnswerForTesting("idk")
+      nav.view.layoutIfNeeded()
+      window.isHidden = true
+      window.rootViewController = nil
+
+      verifySnapshot(of: nav, named: "light", style: .light)
+    }
   }
 
   func testLessonsLearningMode() {
