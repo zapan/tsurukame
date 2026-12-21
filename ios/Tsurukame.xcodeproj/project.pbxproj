@@ -7,12 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
- 		F54B6C963046E12E00E59C71 /* TranslationLevelSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */; };
- 		F5FBB34F3042E5AB0006D66C /* LocalCachingClient+Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */; };
- 		F5FBB3503042E5AB0006D66C /* TranslationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */; };
 		0A943349E17FA7889EFEE41F /* Pods_Tsurukame.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FC80AAF9736A570E3C4CC09E /* Pods_Tsurukame.framework */; };
 		15843C9BAA4D46508AC534E3 /* ReviewLiveActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA7BE7127395450EA14A274A /* ReviewLiveActivityWidget.swift */; };
 		1C1A27E594D03064CFACBADB /* FeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = 639CE0BC2CF0ABCE00902668 /* FeatureFlags.swift */; };
+		1F8B639F2EA82CFEFD950D4F /* LessonPickerGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AD8A6788890F601D5F63DB /* LessonPickerGridLayout.swift */; };
 		480B243123D6830300FC2A82 /* Rexy in Frameworks */ = {isa = PBXBuildFile; productRef = 480B243023D6830300FC2A82 /* Rexy */; };
 		481B2FED23C55AAF0041EF1F /* CurrentLevelReviewTimeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 481B2FEC23C55AAF0041EF1F /* CurrentLevelReviewTimeItem.swift */; };
 		4820306724D849E100B40FDD /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 633632EE201F3490006D582B /* Settings.swift */; };
@@ -240,14 +238,19 @@
 		E881943B2A6BC0CF002C2E1C /* ArtworkModelItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E881943A2A6BC0CF002C2E1C /* ArtworkModelItem.swift */; };
 		E881943F2A6BC38A002C2E1C /* ArtworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E881943E2A6BC38A002C2E1C /* ArtworkManager.swift */; };
 		EC6A5487F6875EC64C63B6B2 /* Pods_FontScreenshotter_FontScreenshotterUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 404461BC39B4A19B128F9E69 /* Pods_FontScreenshotter_FontScreenshotterUITests.framework */; };
+		EF12002CA6BFA52F2454E997 /* LessonPickerGridLayoutTest.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D4B728759FF9E4FE1F6341 /* LessonPickerGridLayoutTest.swift */; };
 		F472FEF47C88DAECCBC93B48 /* HankoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D03F2B2960505C9046CF238A /* HankoView.swift */; };
 		F50EB79530BA1EE600B02CA0 /* RadicalMnemonicImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = F50EB79430BA1EE600B02CA0 /* RadicalMnemonicImages.swift */; };
 		F51BF63230D5D83B00C4538F /* ZIPFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = F51BF63130D5D83B00C4538F /* ZIPFoundation */; };
 		F54AC7323084C43300AACDF1 /* LevelChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC72F3084C43300AACDF1 /* LevelChipView.swift */; };
 		F54AC7333084C43300AACDF1 /* SubjectTypeCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */; };
 		F54AC7343084C43300AACDF1 /* LevelRangeChipView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54AC7303084C43300AACDF1 /* LevelRangeChipView.swift */; };
+		F54B6C963046E12E00E59C71 /* TranslationLevelSelectorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */; };
 		F5B110B230B596DB00F26277 /* RadicalMnemonicModelItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B110B130B596DB00F26277 /* RadicalMnemonicModelItem.swift */; };
+		F5FBB34F3042E5AB0006D66C /* LocalCachingClient+Translations.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */; };
+		F5FBB3503042E5AB0006D66C /* TranslationSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */; };
 		FBE186E80A1B43C88C110F1C /* ReviewLiveActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 440B4578A77F46F3A062857C /* ReviewLiveActivityAttributes.swift */; };
+		FF8E7BF817705AFED648D81D /* LessonPickerGridLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92AD8A6788890F601D5F63DB /* LessonPickerGridLayout.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -323,9 +326,6 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
- 		F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLevelSelectorViewController.swift; sourceTree = "<group>"; };
- 		F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalCachingClient+Translations.swift"; sourceTree = "<group>"; };
- 		F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettingsViewController.swift; sourceTree = "<group>"; };
 		10E5709643045C62AD6AC427 /* Pods_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		116070EC9485A78089387729 /* Pods-FontScreenshotterUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FontScreenshotterUITests.debug.xcconfig"; path = "Target Support Files/Pods-FontScreenshotterUITests/Pods-FontScreenshotterUITests.debug.xcconfig"; sourceTree = "<group>"; };
 		1BBBD142815F6A55FA9D2C21 /* libPods-Tsurukame Complication Extension.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Tsurukame Complication Extension.a"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -509,6 +509,7 @@
 		7E3A3B65C3A0B280B5FF32D3 /* Pods-Tsurukame (App Store screenshots).debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Tsurukame (App Store screenshots).debug.xcconfig"; path = "Target Support Files/Pods-Tsurukame (App Store screenshots)/Pods-Tsurukame (App Store screenshots).debug.xcconfig"; sourceTree = "<group>"; };
 		82721E7B5A9C5562CC8D3B9B /* Pods-FontScreenshotter.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-FontScreenshotter.release.xcconfig"; path = "Target Support Files/Pods-FontScreenshotter/Pods-FontScreenshotter.release.xcconfig"; sourceTree = "<group>"; };
 		9078E9E682BE8FBAFF052596 /* UndoBanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UndoBanner.swift; sourceTree = "<group>"; };
+		92AD8A6788890F601D5F63DB /* LessonPickerGridLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonPickerGridLayout.swift; sourceTree = "<group>"; };
 		93B59B292367AF130097533C /* UpcomingReviewsChartItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpcomingReviewsChartItem.swift; sourceTree = "<group>"; };
 		96A335062EEF5F800017BC70 /* BottomSheetAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheetAction.swift; sourceTree = "<group>"; };
 		972170892DBAF247001DFFED /* SubjectsExcludedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectsExcludedViewController.swift; sourceTree = "<group>"; };
@@ -526,6 +527,7 @@
 		A1D47E032F00000100000001 /* DateProviderAndFakeClientTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateProviderAndFakeClientTest.swift; sourceTree = "<group>"; };
 		A1D47E072F00000100000001 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
 		A1D47E092F00000100000001 /* FakeLocalCachingClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeLocalCachingClient.swift; sourceTree = "<group>"; };
+		A3D4B728759FF9E4FE1F6341 /* LessonPickerGridLayoutTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonPickerGridLayoutTest.swift; sourceTree = "<group>"; };
 		B15A00022F00000100000001 /* SnapshotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SnapshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B15A00302F00000100000001 /* SnapshotTestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotTestCase.swift; sourceTree = "<group>"; };
 		B15A00312F00000100000001 /* DashboardSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardSnapshotTests.swift; sourceTree = "<group>"; };
@@ -569,13 +571,16 @@
 		F54AC72F3084C43300AACDF1 /* LevelChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelChipView.swift; sourceTree = "<group>"; };
 		F54AC7303084C43300AACDF1 /* LevelRangeChipView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelRangeChipView.swift; sourceTree = "<group>"; };
 		F54AC7313084C43300AACDF1 /* SubjectTypeCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubjectTypeCardView.swift; sourceTree = "<group>"; };
+		F54B6C953046E12E00E59C71 /* TranslationLevelSelectorViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationLevelSelectorViewController.swift; sourceTree = "<group>"; };
 		F5B110B130B596DB00F26277 /* RadicalMnemonicModelItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadicalMnemonicModelItem.swift; sourceTree = "<group>"; };
+		F5FBB34B3042E5AB0006D66C /* LocalCachingClient+Translations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LocalCachingClient+Translations.swift"; sourceTree = "<group>"; };
+		F5FBB34D3042E5AB0006D66C /* TranslationSettingsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranslationSettingsViewController.swift; sourceTree = "<group>"; };
 		F9C48CF5ADDC56D1A96EDE8C /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		FC80AAF9736A570E3C4CC09E /* Pods_Tsurukame.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Tsurukame.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		F5059A5430D3E5E6005C3CCC /* Exceptions for "Translations" folder in "Tests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				"TKMTranslatedSubject+CSV.swift",
@@ -585,7 +590,18 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		F579789330C5868D003F4627 /* Translations */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (F5059A5430D3E5E6005C3CCC /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = Translations; sourceTree = "<group>"; };
+		F579789330C5868D003F4627 /* Translations */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F5059A5430D3E5E6005C3CCC /* Exceptions for "Translations" folder in "Tests" target */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = Translations;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -861,6 +877,7 @@
 				6952928A3A57ECAC38BF1F03 /* PillLabel.swift */,
 				9078E9E682BE8FBAFF052596 /* UndoBanner.swift */,
 				5E77A1C2D3B4F5061728394B /* SettingsTableViewController.swift */,
+				92AD8A6788890F601D5F63DB /* LessonPickerGridLayout.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -994,6 +1011,7 @@
 				BB0F6B0B216698F800CB1306 /* TKMKanaInputTest.m */,
 				63CAB3FA2604A1450057E1C2 /* URLRequest+SetBodyTest.swift */,
 				79D887462B419609003D8F99 /* String+SHA256Test.swift */,
+				A3D4B728759FF9E4FE1F6341 /* LessonPickerGridLayoutTest.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -1796,6 +1814,7 @@
 				97D823D8C321A8DCEFD65355 /* PillLabel.swift in Sources */,
 				61E27D1BC9EFEDBFEEBCBA7C /* UndoBanner.swift in Sources */,
 				5E77A1C2D3B4F5061728394A /* SettingsTableViewController.swift in Sources */,
+				1F8B639F2EA82CFEFD950D4F /* LessonPickerGridLayout.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1859,6 +1878,8 @@
 				9A9940052F00000100000005 /* VocabularyReadingFilterTest.swift in Sources */,
 				9A9940052F00000100000009 /* TKMTranslatedSubjectCSVTest.swift in Sources */,
 				63996B44259438C400149414 /* FMDatabase+Assert.swift in Sources */,
+				FF8E7BF817705AFED648D81D /* LessonPickerGridLayout.swift in Sources */,
+				EF12002CA6BFA52F2454E997 /* LessonPickerGridLayoutTest.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
